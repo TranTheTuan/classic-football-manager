@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tech Graph"
+  short_description: "Render checked SVG/PNG technical diagrams in 8 styles"
+  default_prompt: "Turn the user's system or workflow description into a polished SVG diagram, check its layout, and export a PNG."

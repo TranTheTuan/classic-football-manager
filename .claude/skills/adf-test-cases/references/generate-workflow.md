@@ -1,0 +1,71 @@
+# Generate Workflow — /adf-test-cases generate [scope]
+
+Generate test cases from use case documents.
+
+## Arguments
+
+Optional scope from `$ARGUMENTS` after `generate`:
+- No scope → all modules in `docs/requirements/usecases/*/`
+- `{module}` → all UCs in `docs/requirements/usecases/{module}/`
+- `{module}/{uc-file}` → single UC file
+
+## Steps
+
+### 1. Validate Prerequisites
+
+Check `docs/requirements/usecases/` exists and has content.
+If not, error: "No use cases found. Run `/adf-specs init` first to create use case documentation."
+
+### 2. Determine Scope
+
+- List target use case files based on scope argument
+- Read `docs/requirements/srs.md` business rules section for context
+
+### 3. Write the Test Cases
+
+Spawn a `general-purpose` subagent with `model: sonnet` (or do it yourself when subagents are unavailable) with:
+
+```
+Generate test cases from use case documents.
+
+Scope: {all | module: X | specific UC: X/Y}
+Use case files: {list of UC file paths}
+Business rules from SRS: {BR section content}
+
+Instructions:
+0. Follow the Conventions section of .claude/skills/adf-test-cases/SKILL.md (coverage, IDs, priority, export formats)
+1. Read templates:
+   - TC: .claude/skills/adf-test-cases/references/templates/test-case-template.md
+   - Summary: .claude/skills/adf-test-cases/references/templates/test-summary-template.md
+
+2. For each use case file:
+   - Create docs/testing/testcases/{module}/ directory (matching docs/requirements/usecases/ structure)
+   - Create tc-{module}-{nnn}-{slug}.md with test scenarios:
+     * At least 1 positive (happy path from main flow)
+     * At least 1 negative (invalid input or unauthorized)
+     * Edge cases where applicable
+     * Security scenarios for auth/data-sensitive UCs
+   - Assign priority based on UC priority and business criticality
+   - Link back to source UC file
+
+3. Generate/update docs/testing/test-summary.md:
+   - Coverage by module (UC count vs TC count)
+   - Priority distribution
+   - Type distribution
+   - UC-to-TC mapping table
+
+4. If docs/testing/test-config.md does not exist, create it from template:
+   - Template: .claude/skills/adf-test-cases/references/templates/test-config-template.md
+   - Pre-fill environment URLs, accounts, and prerequisites based on project type
+   - Mark credential fields as "{see vault/env}" — never write real secrets
+
+Work context: {project-root}
+```
+
+### 4. Output Summary
+
+Report:
+- Modules processed
+- Test cases generated per module (by type)
+- Total test case count
+- Coverage percentage (UCs with TCs / total UCs)

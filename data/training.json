@@ -1,0 +1,127 @@
+{
+ "schemaVersion": 1,
+ "exercises": [
+  {
+   "id": "pass-move",
+   "name": "Pass and move",
+   "category": "attack",
+   "skills": [
+    "passing",
+    "pace"
+   ],
+   "intensity": "medium"
+  },
+  {
+   "id": "finishing",
+   "name": "Finishing drill",
+   "category": "attack",
+   "skills": [
+    "shooting",
+    "positioning"
+   ],
+   "intensity": "hard"
+  },
+  {
+   "id": "counter",
+   "name": "Counter attack",
+   "category": "attack",
+   "skills": [
+    "pace",
+    "passing",
+    "shooting"
+   ],
+   "intensity": "veryHard"
+  },
+  {
+   "id": "crossing",
+   "name": "Crossing and runs",
+   "category": "attack",
+   "skills": [
+    "passing",
+    "stamina"
+   ],
+   "intensity": "easy"
+  },
+  {
+   "id": "tackling",
+   "name": "Tackling circuit",
+   "category": "defence",
+   "skills": [
+    "tackling",
+    "stamina"
+   ],
+   "intensity": "medium"
+  },
+  {
+   "id": "shape",
+   "name": "Shape and cover",
+   "category": "defence",
+   "skills": [
+    "positioning",
+    "tackling"
+   ],
+   "intensity": "hard"
+  },
+  {
+   "id": "shot-stop",
+   "name": "Shot stopping",
+   "category": "defence",
+   "skills": [
+    "goalkeeping",
+    "positioning"
+   ],
+   "intensity": "hard"
+  },
+  {
+   "id": "pressing",
+   "name": "Pressing game",
+   "category": "defence",
+   "skills": [
+    "tackling",
+    "pace",
+    "stamina"
+   ],
+   "intensity": "veryHard"
+  },
+  {
+   "id": "sprints",
+   "name": "Sprint ladder",
+   "category": "physical",
+   "skills": [
+    "pace",
+    "stamina"
+   ],
+   "intensity": "veryHard"
+  },
+  {
+   "id": "long-run",
+   "name": "Long run",
+   "category": "physical",
+   "skills": [
+    "stamina"
+   ],
+   "intensity": "easy"
+  },
+  {
+   "id": "reactions",
+   "name": "Reaction keeping",
+   "category": "physical",
+   "skills": [
+    "goalkeeping",
+    "pace"
+   ],
+   "intensity": "medium"
+  },
+  {
+   "id": "small-sided",
+   "name": "Small-sided game",
+   "category": "physical",
+   "skills": [
+    "passing",
+    "positioning",
+    "stamina"
+   ],
+   "intensity": "medium"
+  }
+ ]
+}

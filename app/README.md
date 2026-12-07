@@ -1,0 +1,38 @@
+# cfm_app
+
+Flutter UI for Classic Football Manager (landscape, offline). It only reads game state and calls `GameController` actions; all rules live in `../core`.
+
+## Run
+
+```bash
+export PATH=$HOME/flutter/bin:$PATH
+cd app
+flutter pub get
+flutter run -d chrome            # dev
+flutter build web                # release build in build/web
+flutter analyze && flutter test
+```
+
+## Structure
+
+- `lib/game/`: `GameController` (state, lineup editing, chips and player care, training, money, auction, sign/sell/release, play round, next season; wall clock injectable for tests), `GameScope`, `GameData` (loads `assets/data/balance.json`, `names.json`, `training.json`)
+- `lib/theme/`: "Stadium Night" design tokens (mirror of `docs/design/design-system/tokens.json`, guarded by a test), text styles, theme
+- `lib/ui/`: shared widgets (see `docs/design/design-system/component-catalog.md`)
+- `lib/screens/`: `home`, `squad` (lineup, players, tactics), `match`, `result`, `table`
+- `test/`: unit and widget tests; `test/web/` golden match vectors
+
+## Assets
+
+- `assets/fonts/`: Barlow Condensed (SIL OFL 1.1, `BarlowCondensed-OFL.txt`)
+- `assets/icons/`: game-icons.net SVGs (CC BY 3.0, `CREDITS.txt`); the attribution must ship with any release (an in-app credits screen is still to do)
+- `assets/data`: symlink to `../../data`, the same JSON the core uses
+
+## Other checks
+
+- Engine determinism on the web (the browser runner serves no assets, so the data comes in as defines):
+
+  ```bash
+  m(){ python3 -c "import json;print(json.dumps(json.load(open('../data/$1')),separators=(',',':')))"; }
+  flutter test --platform chrome test/web "--dart-define=BALANCE=$(m balance.json)" "--dart-define=NAMES=$(m names.json)"
+  ```
+- Screenshots for design review (written to `docs/design/mockups/core-loop/app/` and `docs/design/mockups/training/app/`): `flutter test tool/screenshots.dart --update-goldens`

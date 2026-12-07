@@ -1,0 +1,225 @@
+{
+ "schemaVersion": 1,
+ "overallWeights": {
+  "gk": [
+   0,
+   5,
+   0,
+   0,
+   10,
+   80,
+   5
+  ],
+  "def": [
+   10,
+   10,
+   0,
+   40,
+   30,
+   0,
+   10
+  ],
+  "mid": [
+   10,
+   35,
+   10,
+   15,
+   15,
+   0,
+   15
+  ],
+  "fwd": [
+   20,
+   10,
+   40,
+   0,
+   20,
+   0,
+   10
+  ]
+ },
+ "gen": {
+  "gk": 3,
+  "def": 8,
+  "mid": 8,
+  "fwd": 6,
+  "ageMin": 17,
+  "ageMax": 36,
+  "ageCenter": 26,
+  "clubBaseMax": 68,
+  "clubBaseMin": 52,
+  "playerSpread": 7,
+  "valueK": 40,
+  "wageDivisor": 150,
+  "contractMaxYears": 4,
+  "startSeason": 1,
+  "ageValuePerMille": [
+   1100,
+   1250,
+   1300,
+   1300,
+   1250,
+   1200,
+   1150,
+   1100,
+   1050,
+   1000,
+   1000,
+   950,
+   850,
+   750,
+   650,
+   550,
+   450,
+   350,
+   250,
+   200
+  ]
+ },
+ "match": {
+  "homeAdvDeci": 25,
+  "possK": 120,
+  "possMin": 300,
+  "possMax": 700,
+  "chanceBase": 280,
+  "chanceK": 60,
+  "chanceMin": 60,
+  "chanceMax": 450,
+  "otBase": 330,
+  "otK": 40,
+  "otMin": 150,
+  "otMax": 650,
+  "goalBase": 290,
+  "goalK": 40,
+  "goalMin": 80,
+  "goalMax": 700,
+  "bigChanceXg": 120,
+  "yellowPpm": 17000,
+  "redPpm": 150,
+  "injuryPpm": 85,
+  "injuryMaxRounds": 6,
+  "redBanMax": 3,
+  "fatigueBase": 150,
+  "fatigueStaminaK": 80,
+  "fatigueMin": 10,
+  "maxSubs": 5,
+  "stoppageMax": 5,
+  "mentalityAtt": [
+   940,
+   970,
+   1000,
+   1030,
+   1060
+  ],
+  "mentalityDef": [
+   1060,
+   1030,
+   1000,
+   970,
+   940
+  ],
+  "pressMid": [
+   980,
+   1000,
+   1030
+  ],
+  "pressYellow": [
+   800,
+   1000,
+   1300
+  ],
+  "pressFatigue": [
+   0,
+   20,
+   50
+  ],
+  "tempoChance": [
+   950,
+   1000,
+   1050
+  ],
+  "tempoFatigue": [
+   0,
+   10,
+   30
+  ],
+  "lineMid": [
+   970,
+   1000,
+   1030
+  ],
+  "lineDef": [
+   1030,
+   1000,
+   970
+  ],
+  "widthAtt": [
+   985,
+   1000,
+   1015
+  ],
+  "widthDef": [
+   1015,
+   1000,
+   985
+  ]
+ },
+ "season": {
+  "recoveryBase": 22,
+  "recoveryStaminaDiv": 10,
+  "yellowLimit": 5,
+  "aiEdge": 4
+ },
+ "care": {
+  "startChips": 10,
+  "refillChips": 10,
+  "injuryChipCost": 5,
+  "moraleChipCost": 1,
+  "conditionChipCost": 1,
+  "conditionChipGain": 15,
+  "moraleBadBelow": 50,
+  "moraleHighFrom": 85,
+  "moraleBad": 40,
+  "moraleAverage": 70,
+  "moraleHigh": 100,
+  "moraleDropRatingBelow": 60
+ },
+ "training": {
+  "maxExercises": 6,
+  "cost": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "gainPerMille": [
+   250,
+   500,
+   750,
+   1000
+  ],
+  "skillCap": 99
+ },
+ "finance": {
+  "startCash": 5000000,
+  "winPrize": 300000,
+  "drawPrize": 150000,
+  "lossPrize": 50000
+ },
+ "auction": {
+  "listSize": 10,
+  "listSeconds": 180,
+  "extendSeconds": 10,
+  "startPerMille": 500,
+  "stepPerMille": 50,
+  "aiBidPerMille": 60,
+  "aiMinBidders": 2,
+  "aiMaxBidders": 5,
+  "aiMaxMin": 800,
+  "aiMaxMax": 1400
+ },
+ "squad": {
+  "maxPlayers": 26,
+  "minPlayers": 16
+ }
+}

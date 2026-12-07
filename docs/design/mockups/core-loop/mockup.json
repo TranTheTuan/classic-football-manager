@@ -1,0 +1,68 @@
+{
+  "name": "core-loop",
+  "description": "Landscape (844x390). First slice: Home, Squad (lineup), Match, Result, Table. The HTML pages show the layout and flow in the old Pitch Fresh look; the visual reference is now the Stadium Night screenshots in app/ (regenerate with `flutter test tool/screenshots.dart --update-goldens`).",
+  "created": "2026-12-03",
+  "updated": "2026-12-03",
+  "themes": [
+    "light"
+  ],
+  "pages": [
+    {
+      "file": "home.html",
+      "title": "Home",
+      "description": "Next match and Play round",
+      "navOrder": 1
+    },
+    {
+      "file": "squad.html",
+      "title": "Squad",
+      "description": "Formation pitch, auto-pick, bench",
+      "navOrder": 2
+    },
+    {
+      "file": "squad-players.html",
+      "title": "Squad players",
+      "description": "Player list with fitness and status",
+      "navOrder": 2
+    },
+    {
+      "file": "squad-tactics.html",
+      "title": "Squad tactics",
+      "description": "Attack and defense settings",
+      "navOrder": 2
+    },
+    {
+      "file": "match.html",
+      "title": "Match",
+      "description": "Key moments feed",
+      "navOrder": 3
+    },
+    {
+      "file": "result.html",
+      "title": "Result",
+      "description": "Score, stats, other results",
+      "navOrder": 4
+    },
+    {
+      "file": "table.html",
+      "title": "Table",
+      "description": "League table",
+      "navOrder": 5
+    }
+  ],
+  "navigation": {
+    "home.html": [
+      "squad.html",
+      "match.html",
+      "table.html"
+    ],
+    "match.html": [
+      "result.html"
+    ],
+    "result.html": [
+      "home.html",
+      "table.html"
+    ]
+  },
+  "status": "superseded-visuals"
+}

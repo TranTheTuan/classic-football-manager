@@ -1,0 +1,186 @@
+// Writes one PNG per screen next to the mockups, for the owner design review:
+//   flutter test tool/screenshots.dart --update-goldens
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cfm_app/app.dart';
+import 'package:cfm_app/game/game_controller.dart';
+import 'package:cfm_app/game/game_data.dart';
+import 'package:cfm_core/cfm_core.dart';
+import 'package:material_ui/material_ui.dart' show Icons, Size, UniqueKey;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../test/test_fonts.dart';
+
+Map<String, dynamic> j(String f) => jsonDecode(File('../data/$f').readAsStringSync());
+const out = '../../docs/design/mockups/core-loop/app';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('screens', (t) async {
+    t.view.physicalSize = const Size(844, 390);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final c = GameController(GameData.fromJson(j('balance.json'), j('names.json')), seed: 3);
+    await t.pumpWidget(CfmApp(controller: c));
+    await t.pump();
+    Future<void> shot(String n) => expectLater(find.byType(CfmApp), matchesGoldenFile('$out/$n.png'));
+    await shot('home');
+    await goTab(t, 'Squad');
+    await shot('squad');
+    await t.tap(ft('Players'));
+    await t.pumpAndSettle();
+    await shot('squad-players');
+    await t.tap(ft('Tactics'));
+    await t.pumpAndSettle();
+    await shot('squad-tactics');
+    await goTab(t, 'Home');
+    await goTab(t, 'Table');
+    await shot('table');
+    await goTab(t, 'Home');
+    await t.tap(ft('Play round'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 12));
+    await shot('match');
+    await t.tap(ft('Skip to end'));
+    await t.pump();
+    await t.tap(ft('See result'));
+    await t.pumpAndSettle();
+    await shot('result');
+  });
+
+  testWidgets('training and player care', (t) async {
+    const out = '../../docs/design/mockups/training/app';
+    t.view.physicalSize = const Size(844, 390);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final c = GameController(GameData.fromJson(j('balance.json'), j('names.json'), j('training.json')), seed: 3);
+    await t.pumpWidget(CfmApp(controller: c));
+    await t.pump();
+    Future<void> shot(String n) => expectLater(find.byType(CfmApp), matchesGoldenFile('$out/$n.png'));
+    await goTab(t, 'Squad');
+    await t.tap(ft('Players'));
+    await t.pumpAndSettle();
+    await t.tap(find.text(c.playersById[c.starters[5]]!.name));
+    await t.pumpAndSettle();
+    await shot('player-overview');
+    await t.tap(ft('Skills'));
+    await t.pumpAndSettle();
+    await shot('player-skills');
+    await t.tap(find.bySemanticsLabel('Close'));
+    await t.pumpAndSettle();
+    await goTab(t, 'Home');
+    await goTab(t, 'Training');
+    await shot('training-hub-empty');
+    await t.tap(ft('Choose players'));
+    await t.pumpAndSettle();
+    await t.tap(ft('Select all'));
+    await t.pumpAndSettle();
+    await shot('training-players');
+    await t.tap(ft('Done'));
+    await t.pumpAndSettle();
+    await t.tap(ft('Choose exercises'));
+    await t.pumpAndSettle();
+    for (final n in ['Add Pass and move', 'Add Counter attack', 'Add Finishing drill']) {
+      await t.tap(find.bySemanticsLabel(n));
+      await t.pump();
+    }
+    await t.tap(ft('Physical'));
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Add Sprint ladder'));
+    await t.pumpAndSettle();
+    await shot('training-exercises');
+    await t.tap(ft('Done'));
+    await t.pumpAndSettle();
+    await shot('training-hub-ready');
+    await t.tap(ft('Start training'));
+    await t.pumpAndSettle();
+    await shot('training-result');
+  });
+
+  testWidgets('transfers and auction', (t) async {
+    const out = '../../docs/design/mockups/auction/app';
+    t.view.physicalSize = const Size(844, 390);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    const t0 = 1700000000000;
+    var now = t0;
+    final data = GameData.fromJson(j('balance.json'), j('names.json'), j('training.json'));
+    var c = GameController(data, seed: 3, clock: () => now);
+    Future<void> shot(String n) => expectLater(find.byType(CfmApp), matchesGoldenFile('$out/$n.png'));
+    Future<void> settle() async {
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400)); // dialog transitions; the 1 s list timer may fire
+    }
+
+    now = t0 + 40000;
+    await t.pumpWidget(CfmApp(controller: c));
+    await settle();
+    await t.tap(find.bySemanticsLabel('Menu'));
+    await t.pump();
+    await t.tap(ft('Transfers'));
+    await settle();
+    await shot('auction-list');
+    final lot = List.generate(10, (i) => i).firstWhere((i) => c.canBid(i) == BidCheck.ok);
+    await t.tap(find.bySemanticsLabel('Lot ${c.auction.lots[lot].player.name}'));
+    await settle();
+    await t.tap(ft('Bid'));
+    await settle();
+    await shot('auction-lot');
+    await t.tap(find.byIcon(Icons.close).last);
+    await settle();
+    now = t0 + 90000; // AIs may have outbid him by now
+    await t.tap(find.bySemanticsLabel('Sort by Price'));
+    await settle();
+    await shot('auction-list-my-bids');
+
+    // Everything ended; open a lot an AI won before the screen settles the list.
+    now = t0 + 3600000;
+    final sold = List.generate(10, (i) => i).firstWhere((i) {
+      final st = c.lotState(i);
+      return st.leader != null && !st.userLeads;
+    });
+    await t.tap(find.bySemanticsLabel('Lot ${c.auction.lots[sold].player.name}'));
+    await settle();
+    await shot('auction-sold');
+
+    // A user-only list: win it with a full squad.
+    now = t0;
+    c = GameController(data, seed: 3, clock: () => now);
+    final a = c.auction;
+    final extra = c.state.clubs.firstWhere((x) => x.id != c.userClubId).players.first;
+    c.state = c.state.copyWith(
+      auction: AuctionList(a.listNo, a.seed, a.createdMs, a.deadlineMs, [for (final l in a.lots) Lot(l.player, 1200000, const [])]),
+      clubs: [
+        for (final cl in c.state.clubs)
+          cl.id == c.userClubId ? Club(id: cl.id, name: cl.name, players: [...cl.players, extra]) : cl
+      ],
+    );
+    c.bid(2);
+    await t.pumpWidget(CfmApp(controller: c, key: UniqueKey()));
+    await settle();
+    await t.tap(find.bySemanticsLabel('Menu'));
+    await t.pump();
+    await t.tap(ft('Transfers'));
+    await settle();
+    now = t0 + 181000;
+    await t.pump(const Duration(seconds: 1));
+    await settle();
+    await shot('auction-won');
+    await t.tap(find.byIcon(Icons.close).last);
+    await settle();
+    await shot('auction-pending-full');
+    await t.tap(find.bySemanticsLabel('Menu'));
+    await t.pump();
+    await t.tap(ft('Squad'));
+    await settle();
+    await t.tap(ft('Players'));
+    await settle();
+    await t.tap(find.text(c.playersById[c.starters[5]]!.name));
+    await settle();
+    await t.tap(ft('Offers'));
+    await settle();
+    await shot('player-offers');
+  });
+}

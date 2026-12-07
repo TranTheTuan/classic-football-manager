@@ -1,0 +1,174 @@
+- argument_hint: '[requirements] [--full|--auto|--fast|--parallel]'
+  category: utilities
+  description: 'Bootstraps a new project end to end: research, tech stack, design,
+    planning, implementation (modes: full, auto, fast, parallel).'
+  has_references: true
+  has_scripts: false
+  name: adf-bootstrap
+  path: adf-bootstrap/SKILL.md
+- argument_hint: '[--html] [--wiki] [topic, problem or feature]'
+  category: utilities
+  description: 'Brainstorms before code: a decision report with 2-3 options and a
+    recommendation, or a feature spec for a new feature or vague requirement.'
+  has_references: true
+  has_scripts: false
+  name: adf-brainstorm
+  path: adf-brainstorm/SKILL.md
+- argument_hint: '[--fetch] | retro [7d|2w|1m|sprint|YYYY-MM-DD:YYYY-MM-DD] [--compare]
+    [--team] [--issues] [--format md|html]'
+  category: utilities
+  description: 'Briefs the project from git and plans: a handoff report (branches,
+    worktrees, unfinished plans, roadmap, ranked next steps) or a retro of git metrics
+    over a timeframe.'
+  has_references: true
+  has_scripts: true
+  name: adf-brief
+  path: adf-brief/SKILL.md
+- argument_hint: '[#PR [--fix] [--reply] | COMMIT | --pending | codebase [parallel]]'
+  category: utilities
+  description: Reviews code with evidence-based rigor for bugs, regressions, maintainability,
+    and verification gaps; input is pending changes, PR, commit, or codebase. For
+    a PR it can fix findings until CI is green (--fix) and post the review (--reply).
+  has_references: true
+  has_scripts: false
+  name: adf-code-review
+  path: adf-code-review/SKILL.md
+- argument_hint: '[task|plan-path] [--interactive|--fast|--parallel|--auto|--no-test]
+    [--tdd]'
+  category: utilities
+  description: 'Implements features, plans and fixes with a workflow sized to the
+    task: plan, implement, test, review and finalize.'
+  has_references: true
+  has_scripts: false
+  name: adf-cook
+  path: adf-cook/SKILL.md
+- argument_hint: create|update [flow-name] [description]
+  category: frontend
+  description: Creates interactive HTML mockups (Alpine.js, Tailwind) from requirements
+    and design-system tokens.
+  has_references: true
+  has_scripts: true
+  name: adf-design-mockup-create
+  path: adf-design-mockup-create/SKILL.md
+- argument_hint: create|update|sync|validate|export|discover
+  category: frontend
+  description: 'Manages design systems: W3C design tokens (DTCG), component catalog,
+    and themes (create, update, sync, validate, export).'
+  has_references: true
+  has_scripts: true
+  name: adf-design-system
+  path: adf-design-system/SKILL.md
+- argument_hint: init|update|summarize|migrate
+  category: utilities
+  description: Analyze codebase and manage project documentation. Use for doc initialization,
+    updates, summaries, codebase analysis.
+  has_references: true
+  has_scripts: true
+  name: adf-docs
+  path: adf-docs/SKILL.md
+- argument_hint: '[library-name] [topic]'
+  category: dev-tools
+  description: Finds current library and framework docs through llms.txt (context7.com),
+    for the version the project pins, and analyses GitHub repositories.
+  has_references: true
+  has_scripts: true
+  name: adf-docs-seeker
+  path: adf-docs-seeker/SKILL.md
+- argument_hint: cm|cp|pr|ship|merge|merge-pr|release cut|release ship|release status|hotfix|back-merge|setup-ci|refresh-settings|issues
+    [args]
+  category: dev-tools
+  description: 'Git and GitHub work under the project''s git workflow: commits, pushes,
+    PRs, shipping a finished branch, merges, releases, hotfixes, CI setup, secret
+    checks, and GitHub Issues and Projects.'
+  has_references: true
+  has_scripts: true
+  name: adf-git
+  path: adf-git/SKILL.md
+- argument_hint: '[list | show <template> | install <template> [--force] | remove
+    [--force] | status]'
+  category: utilities
+  description: 'Installs an ADF template as .claude/loop.md, the prompt a bare /loop
+    runs: PR maintenance, release watch, or plan sync. Claude Code only.'
+  has_references: false
+  has_scripts: true
+  name: adf-loop-setup
+  path: adf-loop-setup/SKILL.md
+- argument_hint: auto|strict|status
+  category: utilities
+  description: Switch ADF between strict mode (every ask as configured) and auto mode
+    (asks become allows, denies stay, Claude decides and records instead of asking),
+    or show what each knob does now.
+  has_references: false
+  has_scripts: true
+  name: adf-mode
+  path: adf-mode/SKILL.md
+- argument_hint: '<what to build, in your own words> (optional: --fast|--hard|--deep|--parallel|--two,
+    --tdd, --html, --github, --wiki; or archive|audit|validate)'
+  category: utilities
+  description: 'Writes implementation plans another engineer or agent can build from
+    without asking: numbered requirements, phases, files to change, tests and final
+    decisions, saved under plans/.'
+  has_references: true
+  has_scripts: true
+  name: adf-plan
+  path: adf-plan/SKILL.md
+- argument_hint: '[setup|run|report] [--dry-run] [--check <gate>] [--no-block] [--json]
+    [--mode <mode>]'
+  category: dev-tools
+  description: Runs security and quality gates (secrets, SAST, dependencies, DAST,
+    coverage, file size), CI-ready.
+  has_references: true
+  has_scripts: false
+  name: adf-quality-gates
+  path: adf-quality-gates/SKILL.md
+- argument_hint: <file path or feature description> [--iterations N] [--saturation]
+  category: utilities
+  description: Generates edge cases and test scenarios by decomposing a feature across
+    12 dimensions, for pre-implementation risk discovery and QA planning.
+  has_references: true
+  has_scripts: false
+  name: adf-scenario
+  path: adf-scenario/SKILL.md
+- argument_hint: init|analyze 'description'|update|brd
+  category: utilities
+  description: Analyze requirements, create/maintain SRS and use cases. Use for business
+    analysis, requirements documentation, SRS, BRD.
+  has_references: true
+  has_scripts: false
+  name: adf-specs
+  path: adf-specs/SKILL.md
+- argument_hint: '[diagram-type or system description]'
+  category: dev-tools
+  description: Renders publish-grade technical diagrams as SVG + PNG in 8 styles (architecture,
+    data flow, sequence, UML, ER, agent/memory), then checks the render and its layout
+    before delivery.
+  has_references: true
+  has_scripts: true
+  name: adf-tech-graph
+  path: adf-tech-graph/SKILL.md
+- argument_hint: '[context] OR ui [url]'
+  category: utilities
+  description: 'Runs and writes unit, integration, e2e and UI tests (Playwright, Vitest,
+    k6): coverage, build checks, visual, accessibility and load tests, flaky tests
+    and QA reports.'
+  has_references: true
+  has_scripts: true
+  name: adf-test
+  path: adf-test/SKILL.md
+- argument_hint: generate [module[/uc]]|update|export csv|json
+  category: utilities
+  description: Generate test cases from use cases, update when requirements change,
+    export to CSV/JSON.
+  has_references: true
+  has_scripts: false
+  name: adf-test-cases
+  path: adf-test-cases/SKILL.md
+- argument_hint: init|check|bootstrap|seed-map|scope|scaffold|drift|repos|pr-links|sync|attach
+  category: dev-tools
+  description: 'Sets up and checks a multi-repo workspace or polyglot monorepo: workspace
+    manifest, ignore blocks, system map, cloning member repos, and scope and drift
+    checks.'
+  has_references: true
+  has_scripts: true
+  name: adf-workspace
+  path: adf-workspace/SKILL.md

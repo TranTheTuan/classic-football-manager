@@ -1,0 +1,7 @@
+Icons from game-icons.net, licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+- house, trophy-cup, soccer-ball, whistle, soccer-kick, soccer-field, first-aid-kit, heart-beats: by Delapouite
+- shirt: by Lucas
+- bandage-roll, cycle, sun, gavel: by Lorc
+Source: https://github.com/game-icons/icons
+
+Font: Barlow Condensed by Jeremy Tribby, SIL Open Font License 1.1 (fonts/BarlowCondensed-OFL.txt).

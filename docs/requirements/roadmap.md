@@ -1,0 +1,14 @@
+# Roadmap
+
+**Last Updated**: 2026-12-03
+
+| Step | Scope | Status |
+|---|---|---|
+| 1. Headless core | Domain model, RNG, world generator, match engine, season, CLI (`plans/261202-2342-core-engine-headless`) | Done |
+| 2. UI design | Design system, mockups per screen, approved by the owner | Done |
+| 3. Game-core | Season state, finance, contracts, board objectives | Planned |
+| 4. AI transfer market | Offers, AI counters, AI-to-AI trades, economy soak test | Planned |
+| 5. Player lifecycle | Aging, progression, retirement, regens | Planned |
+| 6. Save/load | Versioned local slots, migrations | Planned |
+| 7. Flutter app | Core loop in `app/`: Home, Squad (drag and drop lineup, players, tactics), Match, Result, Table, season end (`plans/261203-1544-flutter-app-core-loop`) | Done; owner design review open |
+| 8. Online | Go server, scheduled matches, 2D replay | Later |
