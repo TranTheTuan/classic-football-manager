@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../ui/app_card.dart';
 import '../../ui/club_kit.dart';
+import '../../ui/kit_store_catalog.dart';
 import '../../ui/game_icon.dart';
 import '../../ui/score_header.dart';
 import '../../ui/screen_header.dart';
@@ -64,7 +65,7 @@ class ResultScreen extends StatelessWidget {
                         AppCard(
                           highlight: true,
                           child: Row(children: [
-                            KitShirt(Kit.of(g.userClubId), size: 30),
+                            KitShirt(g.kitFor(g.userClubId, away: m.fixture.awayId == g.userClubId), size: 30),
                             const SizedBox(width: 8),
                             PositionBadge(potm.$1.primary),
                             const SizedBox(width: 8),

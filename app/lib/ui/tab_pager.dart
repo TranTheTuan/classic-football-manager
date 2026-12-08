@@ -1,0 +1,74 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
+
+/// Tabs as pages: a slim band under the header shows the current tab's name on the left and one dot
+/// per tab in the middle (the current one green; tap a dot to jump). Swipe sideways to change tab.
+class TabPager extends StatefulWidget {
+  final List<String> labels;
+  final List<Widget> pages;
+  final EdgeInsets pagePadding;
+  final ValueChanged<int>? onChanged;
+  const TabPager(
+      {super.key, required this.labels, required this.pages, this.pagePadding = const EdgeInsets.fromLTRB(12, 8, 12, 8), this.onChanged});
+
+  @override
+  State<TabPager> createState() => _TabPagerState();
+}
+
+class _TabPagerState extends State<TabPager> {
+  final controller = PageController();
+  int index = 0;
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Container(
+          height: 26,
+          padding: const EdgeInsets.symmetric(horizontal: T.spaceMd),
+          color: T.panelHeaderRaised,
+          child: Stack(alignment: Alignment.center, children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(widget.labels[index].toUpperCase(), style: AppText.tab.copyWith(fontSize: T.fontBody + 1)),
+            ),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              for (var i = 0; i < widget.labels.length; i++)
+                Semantics(
+                  button: true,
+                  selected: i == index,
+                  label: widget.labels[i],
+                  child: GestureDetector(
+                    onTap: () => controller.jumpToPage(i),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                      child: Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: i == index ? T.accentNeon : T.inkOnDarkMuted.withValues(alpha: 0.4)),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ]),
+        ),
+        Expanded(
+          child: PageView(
+            controller: controller,
+            onPageChanged: (i) {
+              setState(() => index = i);
+              widget.onChanged?.call(i);
+            },
+            children: [for (final p in widget.pages) Padding(padding: widget.pagePadding, child: p)],
+          ),
+        ),
+      ]);
+}

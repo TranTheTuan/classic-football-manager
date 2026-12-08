@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
-/// Bevelled button with an uppercase label. Primary is green (one per screen), secondary is charcoal.
+/// Two-tone raised button with an uppercase label. Primary is green (one per screen), secondary is charcoal.
+/// [compact] is the slim size for dialogs and edit forms: [T.buttonHeightCompact] high, smaller text.
 class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -11,37 +12,37 @@ class AppButton extends StatelessWidget {
   final double height;
   final bool expand;
   final IconData? icon;
+  final bool compact;
 
-  const AppButton.primary(this.label, {super.key, this.onPressed, this.expand = true, this.icon})
+  const AppButton.primary(this.label, {super.key, this.onPressed, this.expand = true, this.icon, this.compact = false})
       : filled = true,
-        height = T.buttonHeight;
+        height = compact ? T.buttonHeightCompact : T.buttonHeight;
 
   const AppButton.secondary(this.label,
-      {super.key, this.onPressed, this.expand = true, this.height = T.buttonHeight, this.icon})
-      : filled = false;
+      {super.key, this.onPressed, this.expand = true, double? height, this.icon, this.compact = false})
+      : filled = false,
+        height = height ?? (compact ? T.buttonHeightCompact : T.buttonHeight);
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final colors = !enabled
-        ? const [T.panelHeaderRaised, T.panelHeader]
-        : (filled ? const [T.actionTop, T.actionBottom] : const [T.panelHeaderRaised, T.panelHeader]);
-    final edge = filled && enabled ? T.actionEdge : T.panelHeader;
+    final (top, bottom, base) = !enabled
+        ? (T.panelHeaderRaised, T.panelHeader, T.panelHeader)
+        : filled
+            ? (T.actionTop, T.actionTop, T.actionBottom)
+            : (T.panelHeaderRaised, T.panelHeaderRaised, T.panelHeader);
     final fg = enabled ? T.inkOnDark : T.inkOnDarkMuted;
     final child = Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: T.spaceXl),
+      padding: EdgeInsets.symmetric(horizontal: compact ? T.spaceLg : T.spaceXl),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
-        borderRadius: BorderRadius.circular(T.radiusMd),
-        boxShadow: edgeShadow(edge, 3),
-      ),
+      decoration: raisedDecoration(top, bottom, base, split: 0.55),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(icon, size: 24, color: fg)),
+        if (icon != null) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(icon, size: 22, color: fg)),
         Text(label.toUpperCase(),
-            style: barlow(height > 44 ? 22 : T.fontBody, 800, color: fg, spacing: 0.6).copyWith(
-                shadows: filled && enabled ? [Shadow(color: T.actionEdge, offset: const Offset(0, 1.5))] : null),
+            style: compact
+                ? barlow(T.fontLabel, 600, color: fg, spacing: 0.8)
+                : barlow(height > 44 ? 20 : T.fontBody, 700, color: fg, spacing: 0.8),
             maxLines: 1),
       ]),
     );

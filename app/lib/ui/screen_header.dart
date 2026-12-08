@@ -16,23 +16,18 @@ class ScreenHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tile = Container(
-      width: 46,
-      height: 46,
+      width: 44,
+      height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [T.panelRowTop, T.panelRowBottom]),
-        borderRadius: BorderRadius.circular(T.radiusMd),
-        border: Border.all(color: T.panelHeader, width: 2),
-        boxShadow: raisedShadow,
-      ),
+      decoration: lightCard(split: 0.8),
       child: onBack != null
-          ? const Icon(Icons.arrow_back_rounded, size: 28, color: T.inkStrong)
-          : GameIcon(icon, size: 30, color: T.inkStrong),
+          ? const Icon(Icons.arrow_back_rounded, size: 26, color: T.inkStrong)
+          : GameIcon(icon, size: 28, color: T.inkStrong),
     );
     return Container(
       height: T.headerHeight,
       padding: const EdgeInsets.symmetric(horizontal: T.spaceMd),
-      decoration: const BoxDecoration(color: T.panelHeader, boxShadow: raisedShadow),
+      color: T.panelHeader,
       child: Row(children: [
         onMenu != null
             ? Semantics(button: true, label: 'Menu', child: GestureDetector(onTap: onMenu, behavior: HitTestBehavior.opaque, child: tile))
@@ -75,8 +70,7 @@ class DarkTabs extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: i == selected ? T.panelHeaderRaised : T.panelHeader,
-                    borderRadius: BorderRadius.circular(T.radiusSm),
-                    boxShadow: edgeShadow(i == selected ? T.accentNeon : T.inkStrong, 3),
+                    border: Border(bottom: BorderSide(color: i == selected ? T.accentNeon : T.panelHeader, width: 3)),
                   ),
                   child: Text(labels[i].toUpperCase(), style: AppText.tab),
                 ),

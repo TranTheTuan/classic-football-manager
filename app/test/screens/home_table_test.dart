@@ -79,7 +79,7 @@ void main() {
     await boot(t, c);
     await goTab(t, 'Squad');
     expect(ft('Lineup'), findsOneWidget);
-    expect(ft('Tactics'), findsOneWidget);
+    expect(find.bySemanticsLabel('Tactics'), findsOneWidget);
     await goTab(t, 'Home');
     expect(ft(c.userClub.name), findsWidgets);
   });

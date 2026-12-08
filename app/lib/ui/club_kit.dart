@@ -115,14 +115,24 @@ class _ShirtPainter extends CustomPainter {
       ..strokeWidth = .06 * w;
     canvas.drawLine(p(.0, .38), p(.15, .47), cuff);
     canvas.drawLine(p(1, .38), p(.85, .47), cuff);
-    // Soft light from the top left.
+    // Fabric: darker toward the sides (the cloth turns away), light from the top left.
+    canvas.drawRect(
+        Offset.zero & s,
+        Paint()
+          ..shader = LinearGradient(colors: [
+            T.inkStrong.withValues(alpha: 0.35),
+            T.inkStrong.withValues(alpha: 0),
+            T.inkStrong.withValues(alpha: 0),
+            T.inkStrong.withValues(alpha: 0.35),
+          ], stops: const [0, 0.3, 0.7, 1])
+              .createShader(Offset.zero & s));
     canvas.drawRect(
         Offset.zero & s,
         Paint()
           ..shader = LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [T.inkOnDark.withValues(alpha: 0.35), T.inkOnDark.withValues(alpha: 0), T.inkStrong.withValues(alpha: 0.25)],
+            colors: [T.inkOnDark.withValues(alpha: 0.3), T.inkOnDark.withValues(alpha: 0), T.inkStrong.withValues(alpha: 0.2)],
           ).createShader(Offset.zero & s));
     canvas.restore();
     canvas.drawPath(

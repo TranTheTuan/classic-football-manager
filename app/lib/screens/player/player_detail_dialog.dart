@@ -5,6 +5,7 @@ import '../../game/game_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../ui/club_kit.dart';
+import '../../ui/kit_store_catalog.dart';
 import '../../ui/position_badge.dart';
 import '../../ui/screen_header.dart';
 import '../../ui/star_rating.dart';
@@ -90,7 +91,7 @@ class PlayerCardHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(T.spaceMd, T.spaceSm, T.spaceSm, T.spaceSm),
       decoration: charcoalDecoration(radius: 0),
       child: Row(children: [
-        KitShirt(Kit.of(clubId), size: 64, number: number),
+        KitShirt(GameScope.of(context).kitFor(clubId), size: 64, number: number),
         const SizedBox(width: T.spaceMd),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

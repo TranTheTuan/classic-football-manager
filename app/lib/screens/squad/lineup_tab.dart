@@ -6,7 +6,7 @@ import '../../game/game_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../ui/bench_card.dart';
-import '../../ui/club_kit.dart';
+import '../../ui/kit_store_catalog.dart';
 import '../../ui/formation_pitch.dart';
 import '../../ui/info_pill.dart';
 import '../../ui/player_marker.dart';
@@ -51,9 +51,9 @@ class _Pitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final byId = g.playersById;
-    final kit = Kit.of(g.userClubId);
+    final kit = g.kitFor(g.userClubId);
     return FormationPitch(
-      slotSize: 70,
+      slotSize: 62,
       formation: g.formation,
       slotBuilder: (context, slot) {
         final player = byId[g.starters[slot]]!;
@@ -95,7 +95,7 @@ class _Bench extends StatelessWidget {
     final matchday = g.matchdayBench;
     final row = g.benchRow;
     final lastMatchday = row.lastIndexWhere(matchday.contains);
-    final kit = Kit.of(g.userClubId);
+    final kit = g.kitFor(g.userClubId);
     return SizedBox(
       height: 86,
       child: Padding(

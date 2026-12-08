@@ -121,7 +121,7 @@ void main() {
   testWidgets('tactics: tapping Attacking updates the controller and shows Saved', (t) async {
     final c = GameController(data, seed: 3);
     await openSquad(t, c);
-    await t.tap(ft('Tactics'));
+    await t.tap(find.bySemanticsLabel('Tactics'));
     await t.pumpAndSettle();
     await t.tap(ft('Attacking'));
     await t.pump();
@@ -137,7 +137,7 @@ void main() {
   testWidgets('players tab lists 25 players and marks the XI', (t) async {
     final c = GameController(data, seed: 3);
     await openSquad(t, c);
-    await t.tap(ft('Players'));
+    await t.tap(find.bySemanticsLabel('Players'));
     await t.pumpAndSettle();
     expect(ft('XI'), findsWidgets);
     expect(ft('Pos'), findsOneWidget);

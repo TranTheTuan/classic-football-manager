@@ -4,16 +4,16 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'game_icon.dart';
 
-enum NavItem { home, squad, training, transfers, table }
+enum NavItem { home, squad, training, transfers, table, club, coach }
 
-/// Charcoal left rail with five items; the selected one gets a neon bar and icon.
+/// Charcoal left rail with seven items; the selected one gets a neon bar and icon.
 class NavRail extends StatelessWidget {
   final NavItem selected;
   final ValueChanged<NavItem> onSelect;
   const NavRail({super.key, required this.selected, required this.onSelect});
 
-  static const _labels = {NavItem.home: 'Home', NavItem.squad: 'Squad', NavItem.training: 'Training', NavItem.transfers: 'Transfers', NavItem.table: 'Table'};
-  static const _icons = {NavItem.home: GameIcons.house, NavItem.squad: GameIcons.shirt, NavItem.training: GameIcons.whistle, NavItem.transfers: GameIcons.gavel, NavItem.table: GameIcons.trophyCup};
+  static const _labels = {NavItem.home: 'Home', NavItem.squad: 'Squad', NavItem.training: 'Training', NavItem.transfers: 'Transfers', NavItem.table: 'Table', NavItem.club: 'Club', NavItem.coach: 'Coach'};
+  static const _icons = {NavItem.home: GameIcons.house, NavItem.squad: GameIcons.shirt, NavItem.training: GameIcons.whistle, NavItem.transfers: GameIcons.gavel, NavItem.table: GameIcons.trophyCup, NavItem.club: GameIcons.shield, NavItem.coach: GameIcons.tie};
 
   @override
   Widget build(BuildContext context) => Container(
@@ -29,16 +29,20 @@ class NavRail extends StatelessWidget {
                 onTap: () => onSelect(item),
                 behavior: HitTestBehavior.opaque,
                 child: Container(
-                  height: 68, // 5 x 68 fits a 360 px landscape screen
+                  height: 50, // 7 x 50 fits a 360 px landscape screen
                   decoration: BoxDecoration(
                     color: item == selected ? T.panelHeaderRaised : null,
                     border: Border(left: BorderSide(color: item == selected ? T.accentNeon : const Color(0x00000000), width: 4)),
                   ),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    GameIcon(_icons[item]!, size: 26, color: item == selected ? T.accentNeon : T.inkOnDarkMuted),
-                    const SizedBox(height: 2),
-                    Text(_labels[item]!.toUpperCase(),
-                        style: barlow(T.fontCaption, 700, color: item == selected ? T.inkOnDark : T.inkOnDarkMuted, spacing: 0.5)),
+                    GameIcon(_icons[item]!, size: 22, color: item == selected ? T.accentNeon : T.inkOnDarkMuted),
+                    const SizedBox(height: 1),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(_labels[item]!.toUpperCase(),
+                          maxLines: 1,
+                          style: barlow(T.fontCaption, 700, color: item == selected ? T.inkOnDark : T.inkOnDarkMuted, spacing: 0.5)),
+                    ),
                   ]),
                 ),
               ),
@@ -78,6 +82,10 @@ Future<void> showNavMenu(BuildContext context, NavItem selected) {
                   nav.pushReplacementNamed('/transfers');
                 case NavItem.table:
                   nav.pushReplacementNamed('/table');
+                case NavItem.club:
+                  nav.pushReplacementNamed('/club');
+                case NavItem.coach:
+                  nav.pushReplacementNamed('/coach');
               }
             },
           ),

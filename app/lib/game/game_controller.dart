@@ -8,26 +8,85 @@ import 'lineup_editing.dart' as le;
 
 /// All game state and actions for the UI. The UI never touches core rules directly.
 class GameController extends ChangeNotifier {
+  static const saveVersion = 1;
+
   final GameData data;
-  final int seed;
-  late final String userClubId;
+  late int seed;
+  late String userClubId;
   late SeasonState state;
   late LineupDraft _draft;
-  Tactics _tactics = const Tactics();
+  late Tactics _tactics;
   List<PlayedMatch> lastRound = const [];
+
+  /// When this career started (wall clock ms): shown as "Founded" and "Career started".
+  late int createdMs;
+  late ClubProfile clubProfile;
+  late CoachProfile coachProfile;
 
   /// Wall clock in ms; injected by tests. Only the app reads real time, core takes it as input.
   final int Function() now;
 
-  GameController(this.data, {this.seed = 1, int Function()? clock})
+  GameController(this.data, {int seed = 1, int Function()? clock})
       : now = clock ?? (() => DateTime.now().millisecondsSinceEpoch) {
+    _start(seed);
+  }
+
+  /// Restores a game written by [toSave]. Throws [FormatException] on an unknown version or bad data.
+  GameController.fromSave(this.data, Map<String, dynamic> j, {int Function()? clock})
+      : now = clock ?? (() => DateTime.now().millisecondsSinceEpoch) {
+    if (j['saveVersion'] != saveVersion) throw FormatException('save: unsupported saveVersion ${j['saveVersion']}');
+    try {
+      seed = j['seed'] as int;
+      createdMs = j['createdMs'] as int;
+      state = SeasonState.fromJson(j['state'] as Map<String, dynamic>, defaultCash: _b.integer('finance.startCash'));
+      userClubId = j['userClubId'] as String;
+      if (!state.clubs.any((c) => c.id == userClubId)) throw FormatException('save: unknown club $userClubId');
+      final d = j['draft'] as Map<String, dynamic>;
+      _draft = repairForRound(
+          LineupDraft(Formation.byName(d['formation'] as String), (d['starters'] as List).cast<String>(),
+              (d['bench'] as List).cast<String>()),
+          squad, isOver ? 0 : round, _b);
+      _tactics = Tactics.fromJson(j['tactics'] as Map<String, dynamic>);
+      clubProfile = ClubProfile.fromJson(j['club'] as Map<String, dynamic>);
+      coachProfile = CoachProfile.fromJson(j['coach'] as Map<String, dynamic>);
+    } on TypeError catch (e) {
+      throw FormatException('save: malformed data ($e)');
+    } on ArgumentError catch (e) {
+      throw FormatException('save: malformed data ($e)');
+    }
+    settle();
+  }
+
+  Map<String, dynamic> toSave() => {
+        'saveVersion': saveVersion,
+        'createdMs': createdMs,
+        'seed': seed,
+        'userClubId': userClubId,
+        'state': state.toJson(),
+        'draft': {'formation': _draft.formation.name, 'starters': _draft.starters, 'bench': _draft.bench},
+        'tactics': _tactics.toJson(),
+        'club': clubProfile.toJson(),
+        'coach': coachProfile.toJson(),
+      };
+
+  void _start(int seed) {
+    this.seed = seed;
     final world = generateWorld(seed, data.balance, data.names);
     state = SeasonState.start(world.clubs, seed,
         chips: Chips.all(data.balance.integer('care.startChips')), cash: data.balance.integer('finance.startCash'));
     userClubId = _medianClub(world.clubs);
     _draft = draftFromAuto(userClub.players, Formation.f442, 0, data.balance);
+    _tactics = const Tactics();
+    lastRound = const [];
+    _trainPlayers.clear();
+    _trainExercises.clear();
+    createdMs = now();
+    clubProfile = ClubProfile(country: defaultCountry, fanClub: '${userClub.name} Fans');
+    coachProfile = const CoachProfile(name: 'Manager', country: defaultCountry);
     settle();
   }
+
+  static const defaultCountry = 'England';
 
   Balance get _b => data.balance;
 
@@ -152,6 +211,56 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- club and coach ----------------------------------------------------
+
+  /// Why [name] cannot be the club name, or null when it can.
+  String? clubNameError(String name) {
+    final n = name.trim();
+    if (n.length < 3 || n.length > 24) return '3 to 24 characters';
+    final lower = n.toLowerCase();
+    if (state.clubs.any((c) => c.id != userClubId && c.name.toLowerCase() == lower)) return 'Another club has this name';
+    return null;
+  }
+
+  /// Why [name] cannot be the coach name, or null when it can.
+  String? coachNameError(String name) {
+    final n = name.trim().length;
+    return n < 2 || n > 24 ? '2 to 24 characters' : null;
+  }
+
+  /// Saves the club details; the name must pass [clubNameError].
+  void updateClub({required String name, required String country, required String fanClub, required String city}) {
+    final err = clubNameError(name);
+    if (err != null) throw ArgumentError(err);
+    state = renameClub(state, userClubId, name.trim());
+    clubProfile = clubProfile.copyWith(country: country, fanClub: fanClub.trim(), city: city.trim());
+    notifyListeners();
+  }
+
+  void updateCoach({required String name, required String country}) {
+    final err = coachNameError(name);
+    if (err != null) throw ArgumentError(err);
+    coachProfile = CoachProfile(name: name.trim(), country: country);
+    notifyListeners();
+  }
+
+  /// Picking the shirt the other slot wears swaps the two, so one shirt is never both home and away.
+  void setShirt(ShirtSlot slot, int index) {
+    final p = clubProfile;
+    clubProfile = switch (slot) {
+      ShirtSlot.home => p.copyWith(homeShirt: index, awayShirt: p.awayShirt == index ? p.homeShirt : null),
+      ShirtSlot.away => p.copyWith(awayShirt: index, homeShirt: p.homeShirt == index ? p.awayShirt : null),
+      ShirtSlot.homeGk => p.copyWith(homeGk: index, awayGk: p.awayGk == index ? p.homeGk : null),
+      ShirtSlot.awayGk => p.copyWith(awayGk: index, homeGk: p.homeGk == index ? p.awayGk : null),
+    };
+    notifyListeners();
+  }
+
+  void setCrest(int index) {
+    clubProfile = clubProfile.copyWith(crest: index);
+    notifyListeners();
+  }
+
   // ---- training ----------------------------------------------------------
 
   final List<String> _trainPlayers = [];
@@ -244,9 +353,11 @@ class GameController extends ChangeNotifier {
 
   void startNextSeason() {
     if (!isOver) throw StateError('season is not over');
-    state = state.nextSeason(seed + state.season);
+    state = state.nextSeason(seed + state.season, historyClubId: userClubId);
     lastRound = const [];
     _draft = draftFromAuto(squad, _draft.formation, 0, _b);
     notifyListeners();
   }
 }
+
+enum ShirtSlot { home, away, homeGk, awayGk }

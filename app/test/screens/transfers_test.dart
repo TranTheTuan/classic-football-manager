@@ -132,7 +132,7 @@ void main() {
     await t.pump();
     final p = c.playersById[c.starters[1]]!;
     await goTab(t, 'Squad');
-    await t.tap(ft('Players'));
+    await t.tap(find.bySemanticsLabel('Players'));
     await t.pumpAndSettle();
     await t.tap(ft(p.name));
     await t.pumpAndSettle();

@@ -41,7 +41,7 @@ void main() {
       'dimension.spacing.lg': T.spaceLg, 'dimension.spacing.xl': T.spaceXl,
       'dimension.radius.sm': T.radiusSm, 'dimension.radius.md': T.radiusMd, 'dimension.radius.lg': T.radiusLg,
       'dimension.radius.pill': T.radiusPill,
-      'dimension.size.touch-target': T.touchTarget, 'dimension.size.button-height': T.buttonHeight,
+      'dimension.size.touch-target': T.touchTarget, 'dimension.size.button-height': T.buttonHeight, 'dimension.size.button-height-compact': T.buttonHeightCompact,
       'dimension.size.nav-rail-width': T.navRailWidth, 'dimension.size.header-height': T.headerHeight,
       'dimension.size.row-height': T.rowHeight, 'dimension.size.design-width': T.designWidth,
       'dimension.size.design-height': T.designHeight,

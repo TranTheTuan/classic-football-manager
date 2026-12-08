@@ -8,4 +8,8 @@ class GameScope extends InheritedNotifier<GameController> {
 
   static GameController of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GameScope>()!.notifier!;
+
+  /// Null outside a game (widget previews and tests of single widgets).
+  static GameController? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GameScope>()?.notifier;
 }
