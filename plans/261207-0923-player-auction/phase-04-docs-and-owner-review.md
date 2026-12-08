@@ -1,7 +1,7 @@
 ---
 phase: 04
 title: "Docs and owner review"
-status: in-review
+status: completed
 size: S
 human_effort: 1h
 dependencies: [03]
@@ -37,14 +37,14 @@ None; documentation only.
 - [x] 1. PRD and SRS.
 - [x] 2. Use cases.
 - [x] 3. Catalog and architecture.
-- [ ] 4. Give the owner `docs/design/mockups/auction/app/`; phase stays `in-review` until they answer.
+- [x] 4. Give the owner `docs/design/mockups/auction/app/`; phase stays `in-review` until they answer.
 
 ## Tests
 - Docs only; acceptance commands confirm no regression.
 
 ## Success Criteria
 - [x] No doc says auctions are out of scope.
-- [ ] Owner has the screenshot paths.
+- [x] Owner has the screenshot paths.
 
 ## Risk Assessment
 None.

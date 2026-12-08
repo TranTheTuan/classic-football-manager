@@ -3,7 +3,7 @@
 **Project**: Classic Football Manager
 **Type**: mobile (offline-first; only the headless core exists today)
 **Version**: 1.0
-**Last Updated**: 2026-12-07
+**Last Updated**: 2026-12-08
 **Sources**: `plans/261202-2342-core-engine-headless/reports/brainstorm-spec.md` (no PRD yet), `core/` code. Status: Done = in `core/`, Planned = later plans.
 
 Screen descriptions and flows are intentionally omitted: UI is design-led and specified after the design system is approved.
@@ -96,14 +96,29 @@ Use cases: [UC-SQUAD-002](usecases/squad/uc-squad-002-player-care.md), [UC-TRAIN
 
 Use cases: [UC-TRANSFER-001](usecases/transfer/uc-transfer-001-bid-in-auction.md), [UC-TRANSFER-002](usecases/transfer/uc-transfer-002-sell-or-release-player.md)
 
+### Saved game, club and coach (`save`, `club`, `coach`)
+| ID | Requirement | Priority | Status |
+|----|------------|----------|--------|
+| FR-SAVE-002 | One save slot (`save.json` in the app documents directory) written after every change (at most once per 500 ms) and when the app is paused; opening the app continues it. The web build does not save | Critical | Done |
+| FR-SAVE-003 | Writes go to a temp file and are renamed over the save; an unreadable or unknown-version save is renamed to `save-corrupt-<ms>.json`, a new game starts and a notice shows; a failed write shows a notice once and retries on the next change | Critical | Done |
+| FR-SAVE-004 | No in-game New game: a career stays with its one club (a later account feature keeps one club per account) | High | Done |
+| FR-CLUB-001 | Club Overview: home and away shirts with their GK shirts, crest, and details (club level `-`, founded, country, city, stadium "<name> Stadium", capacity `-`, coach, fan club); edit name (3-24 characters, unique ignoring case), country (fixed list), fan club, city | High | Done |
+| FR-CLUB-002 | Club Store: 12 shirts, 6 crests, 6 GK shirts, all free; a shirt is used as home or away, and taking the shirt the other slot wears swaps the two (same for GK shirts); a crest applies after a confirm; item 0 is the generated look; the user club wears its away shirt when it plays away | High | Done |
+| FR-CLUB-003 | Season and History tabs: won, drawn, lost, goals for and against, longest winning and unbeaten runs, biggest win, most appearances, top scorer, most goals in a match; attendance and assists show `-` until tracked. History adds league titles and four cup slots shown `-` | High | Done |
+| FR-CLUB-004 | Every match records each player's appearances, goals and best goals in one match; at season end the user club's summary and its players' career totals are kept | High | Done |
+| FR-COACH-001 | Coach screen: name and nationality (editable; name 2-24 characters), coach level `-`, career start, team strength, style (mentality), form (last 5), fan club, stadium, favourite formation, association `-` | Medium | Done |
+| FR-UI-003 | The header logo opens a menu with Home, Squad, Training, Transfers, Table, Club and Coach | High | Done |
+
+Use cases: [UC-CLUB-001](usecases/club/uc-club-001-edit-club-and-kits.md), [UC-CLUB-002](usecases/club/uc-club-002-view-club-statistics.md)
+
 ### Not yet built
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
 | FR-FIN-001 | Gate and sponsor income; wage costs; wage budget; board objectives (cash and round prizes are done, FR-MONEY-001) | High | Planned |
 | FR-TRF-001 | Market search/filter, shortlist, offers with AI counter/accept/reject, contract renewals, AI-to-AI trades (auction, sell and release are done) | High | Planned |
 | FR-LIFE-001 | Aging, progression/decline, retirement, yearly regens | High | Planned |
-| FR-SAVE-001 | Season state serializes to versioned JSON (done); local multi-slot saves with versioned schema and safe refusal of corrupt saves | High | Planned |
-| FR-UI-001 | Flutter client reading state and dispatching actions, no game rules; core loop screens done (Home, Squad, Match, Result, Table); other screens planned | High | In progress |
+| FR-SAVE-001 | Multiple save slots (one auto-saved slot is done, FR-SAVE-002) | Low | Planned |
+| FR-UI-001 | Flutter client reading state and dispatching actions, no game rules; core loop, training, transfers, club and coach screens done; other screens planned | High | In progress |
 
 ## 5. Data Models
 
@@ -116,7 +131,11 @@ Use cases: [UC-TRANSFER-001](usecases/transfer/uc-transfer-001-bid-in-auction.md
 | Fixture / FixtureResult | round, homeId, awayId, goals | |
 | MatchEvent | minute, type, playerIds, side, data, textKey | Frozen interface |
 | Balance | schemaVersion, constants from `data/balance.json` | Versioned, additive |
-| SeasonState | season, round, clubs, fixtures, results, yellows, chips, trainingSessions, cash, auction, pendingSignings | JSON schemaVersion 3; version 1 loads with zero chips, versions 1-2 with start cash and no auction |
+| SeasonState | season, round, clubs, fixtures, results, yellows, chips, trainingSessions, cash, auction, pendingSignings, playerStats, history | JSON schemaVersion 4; version 1 loads with zero chips, versions 1-2 with start cash and no auction, versions 1-3 with no stats or history |
+| PlayerSeasonStats | apps, goals, best (most goals in one match), assists (null until tracked) | Per player per season; reset at season end |
+| ClubHistory | clubId, seasons (season, position, W/D/L, GF/GA, runs, biggest win), career (player id -> name and totals) | The user club only |
+| ClubProfile / CoachProfile | fan club, city, country, home/away shirt, home/away GK shirt, crest (store indexes) / name, country | Kept in the save file, not in SeasonState |
+| Save file | saveVersion 1, createdMs, seed, userClubId, state, draft (formation, starters, bench), tactics, club, coach | `save.json`; unreadable saves are kept aside |
 | AuctionList | listNo, seed, createdMs, deadlineMs, lots (player, startPrice, AI bidders with max), userBids (lot, second), settled | Prices and leaders are replayed, not stored |
 | Exercise | id, name, category, skills, intensity | From `data/training.json` |
 
@@ -140,6 +159,10 @@ Relationships: Club 1:N Player; SeasonState 1:N Club, Fixture, FixtureResult.
 | BR-012 | A lot ends at the list deadline unless a bid lands in its last 10 s; then it ends 10 s after that bid | auction | `lotState` |
 | BR-013 | The squad holds at most 26 players; a won player is signed only below that | squad | `canSign` |
 | BR-014 | Selling or releasing must leave at least 16 players and one goalkeeper | squad | `canRemove` |
+| BR-015 | An unreadable save is never overwritten; it is moved aside before a new game is written | save | `openGame` |
+| BR-016 | The club name is 3-24 characters after trimming and differs (ignoring case) from every other club; the coach name is 2-24 characters | club, coach | `clubNameError`, `coachNameError` |
+| BR-017 | The user club wears its away shirt in matches it plays away; AI clubs keep their generated kit and crest | club | `kitFor` |
+| BR-018 | History totals sum all seasons; runs and biggest win are the best single-season values (equal margins keep the earlier); player leaders tie to the lower id | club | `HistoryStatsTab`, `leader` |
 
 ## 7. Non-Functional Requirements
 

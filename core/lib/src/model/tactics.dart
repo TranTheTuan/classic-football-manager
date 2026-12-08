@@ -14,6 +14,20 @@ class Tactics {
     this.width = Level.medium,
   });
 
+  Map<String, dynamic> toJson() => {
+        'mentality': mentality.name, 'pressing': pressing.name, 'line': line.name,
+        'tempo': tempo.name, 'width': width.name,
+      };
+
+  /// Throws [ArgumentError] on an unknown enum name.
+  factory Tactics.fromJson(Map<String, dynamic> j) => Tactics(
+        mentality: Mentality.values.byName(j['mentality'] as String),
+        pressing: Level.values.byName(j['pressing'] as String),
+        line: Level.values.byName(j['line'] as String),
+        tempo: Level.values.byName(j['tempo'] as String),
+        width: Level.values.byName(j['width'] as String),
+      );
+
   @override
   bool operator ==(Object other) =>
       other is Tactics &&
