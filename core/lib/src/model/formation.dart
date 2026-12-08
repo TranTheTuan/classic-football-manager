@@ -50,4 +50,8 @@ class Formation {
   ]);
 
   static const presets = [f442, f433, f352, f4231];
+
+  /// The preset called [name]; throws [FormatException] when there is none.
+  static Formation byName(String name) =>
+      presets.firstWhere((f) => f.name == name, orElse: () => throw FormatException('unknown formation $name'));
 }

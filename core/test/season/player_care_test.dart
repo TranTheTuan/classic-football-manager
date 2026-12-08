@@ -108,7 +108,7 @@ void main() {
     test('round trip keeps chips and sessions; v1 loads with zeros', () {
       final s = start.copyWith(chips: const Chips(injury: 3, morale: 4, condition: 5), trainingSessions: 2);
       final j = jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>;
-      expect(j['schemaVersion'], 3);
+      expect(j['schemaVersion'], 4);
       final back = SeasonState.fromJson(j);
       expect([back.chips, back.trainingSessions], [s.chips, 2]);
       final v1 = Map.of(j)

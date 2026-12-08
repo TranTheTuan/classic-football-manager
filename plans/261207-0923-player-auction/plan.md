@@ -1,6 +1,6 @@
 ---
 title: "Player auction, club money, sell and release"
-status: in-review
+status: completed
 priority: high
 blockedBy: [261206-1553-training-player-status-skills]
 sources:
@@ -162,7 +162,7 @@ Tokens, Search/Negotiate/Assistant tabs, wages, AI-to-AI transfers, real buyers 
 | 01 | [Core money and squad market](phase-01-core-money-and-squad-market.md) | Completed |
 | 02 | [Core auction engine](phase-02-core-auction-engine.md) | Completed |
 | 03 | [App transfers screens](phase-03-app-transfers-screens.md) | Completed |
-| 04 | [Docs and owner review](phase-04-docs-and-owner-review.md) | In Review |
+| 04 | [Docs and owner review](phase-04-docs-and-owner-review.md) | Completed |
 
 ## Acceptance
 - `cd core && dart analyze && dart test`

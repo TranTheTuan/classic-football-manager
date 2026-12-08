@@ -11,6 +11,7 @@ import '../model/morale.dart';
 import '../model/player.dart';
 import '../model/tactics.dart';
 import '../rng/rng.dart';
+import 'club_stats.dart';
 import 'fixtures.dart';
 import 'season_state.dart';
 import 'table.dart';
@@ -125,6 +126,8 @@ SeasonState _apply(SeasonState s, List<PlayedMatch> played, Balance b, Set<Strin
     cash: s.cash + _prize(played, userClubs, b),
     auction: s.auction,
     pendingSignings: s.pendingSignings,
+    playerStats: played.fold(s.playerStats, (m, pm) => recordMatch(m, pm.result)),
+    history: s.history,
   );
 }
 
