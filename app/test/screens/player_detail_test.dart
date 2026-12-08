@@ -22,7 +22,7 @@ Future<GameController> openPlayers(WidgetTester t) async {
   await t.pumpWidget(CfmApp(controller: c));
   await t.pump();
   await goTab(t, 'Squad');
-  await t.tap(ft('Players'));
+  await t.tap(find.bySemanticsLabel('Players'));
   await t.pumpAndSettle();
   return c;
 }

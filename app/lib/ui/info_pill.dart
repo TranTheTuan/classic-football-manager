@@ -13,7 +13,7 @@ class InfoPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.only(left: 12, right: 6),
         decoration: charcoalDecoration(raised: true),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (leading != null) Padding(padding: const EdgeInsets.only(right: 8), child: leading),

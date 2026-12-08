@@ -20,7 +20,7 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(padding: padding, decoration: rowDecoration(highlight: highlight), child: child);
 }
 
-/// Charcoal header (neon uppercase title, hatch marks on the right) over a body.
+/// Charcoal header (neon uppercase title) over a body; small radius and a short shadow.
 class Panel extends StatelessWidget {
   final String title;
   final Widget? trailing;
@@ -30,19 +30,15 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = Container(
-      decoration: BoxDecoration(
-        color: T.panelRowBottom,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(T.radiusMd)),
-        boxShadow: raisedShadow,
-      ),
+    final body = Container(color: T.panelRowBottom, child: child);
+    return Container(
       clipBehavior: Clip.antiAlias,
-      child: child,
+      decoration: const BoxDecoration(borderRadius: cornerRadius, boxShadow: raisedShadow),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: expandBody ? MainAxisSize.max : MainAxisSize.min, children: [
+        PanelHeader(title, trailing: trailing),
+        expandBody ? Expanded(child: body) : body,
+      ]),
     );
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: expandBody ? MainAxisSize.max : MainAxisSize.min, children: [
-      PanelHeader(title, trailing: trailing),
-      expandBody ? Expanded(child: body) : body,
-    ]);
   }
 }
 
@@ -56,31 +52,11 @@ class PanelHeader extends StatelessWidget {
         height: 38,
         padding: const EdgeInsets.symmetric(horizontal: T.spaceMd),
         decoration: const BoxDecoration(
-          color: T.panelHeader,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(T.radiusMd)),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [T.panelHeaderRaised, T.panelHeader], stops: [0, 0.6]),
         ),
-        child: CustomPaint(
-          painter: _Hatch(),
-          child: Row(children: [
-            Expanded(child: Text(title.toUpperCase(), style: AppText.heading, maxLines: 1, overflow: TextOverflow.ellipsis)),
-            ?trailing,
-          ]),
-        ),
+        child: Row(children: [
+          Expanded(child: Text(title.toUpperCase(), style: AppText.heading, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ?trailing,
+        ]),
       );
-}
-
-/// Faint diagonal hatching at the right end of a charcoal header.
-class _Hatch extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final p = Paint()
-      ..color = T.inkOnDark.withValues(alpha: 0.05)
-      ..strokeWidth = 3;
-    for (var x = s.width - 90; x < s.width + 20; x += 9) {
-      canvas.drawLine(Offset(x, s.height + 4), Offset(x + s.height + 8, -4), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_) => false;
 }

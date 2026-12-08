@@ -5,6 +5,7 @@ import '../../game/game_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../ui/club_kit.dart';
+import '../../ui/kit_store_catalog.dart';
 import '../../ui/game_icon.dart';
 import '../player/player_offers_tab.dart' show squadCheckText;
 
@@ -47,7 +48,7 @@ class AuctionWonDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: T.spaceMd, vertical: T.spaceSm),
               decoration: charcoalDecoration(raised: true),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                KitShirt(Kit.of(g.userClubId), size: 40),
+                KitShirt(g.kitFor(g.userClubId), size: 40),
                 const SizedBox(width: T.spaceSm),
                 Text(player.name, style: AppText.onDark.copyWith(fontSize: T.fontHeading)),
               ]),

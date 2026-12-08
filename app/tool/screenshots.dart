@@ -29,10 +29,10 @@ void main() {
     await shot('home');
     await goTab(t, 'Squad');
     await shot('squad');
-    await t.tap(ft('Players'));
+    await t.tap(find.bySemanticsLabel('Players'));
     await t.pumpAndSettle();
     await shot('squad-players');
-    await t.tap(ft('Tactics'));
+    await t.tap(find.bySemanticsLabel('Tactics'));
     await t.pumpAndSettle();
     await shot('squad-tactics');
     await goTab(t, 'Home');
@@ -60,7 +60,7 @@ void main() {
     await t.pump();
     Future<void> shot(String n) => expectLater(find.byType(CfmApp), matchesGoldenFile('$out/$n.png'));
     await goTab(t, 'Squad');
-    await t.tap(ft('Players'));
+    await t.tap(find.bySemanticsLabel('Players'));
     await t.pumpAndSettle();
     await t.tap(find.text(c.playersById[c.starters[5]]!.name));
     await t.pumpAndSettle();
@@ -175,12 +175,70 @@ void main() {
     await t.pump();
     await t.tap(ft('Squad'));
     await settle();
-    await t.tap(ft('Players'));
+    await t.tap(find.bySemanticsLabel('Players'));
     await settle();
     await t.tap(find.text(c.playersById[c.starters[5]]!.name));
     await settle();
     await t.tap(ft('Offers'));
     await settle();
     await shot('player-offers');
+  });
+
+  testWidgets('club and coach', (t) async {
+    const out = '../../docs/design/mockups/club-manager/app';
+    t.view.physicalSize = const Size(844, 390);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final data = GameData.fromJson(j('balance.json'), j('names.json'), j('training.json'));
+    final c = GameController(data, seed: 3, clock: () => 1765152000000);
+    while (!c.isOver) {
+      c.playRound();
+    }
+    c.startNextSeason();
+    for (var i = 0; i < 6; i++) {
+      c.playRound();
+    }
+    c.setShirt(ShirtSlot.away, 3);
+    c.setCrest(1);
+    Future<void> shot(String n) => expectLater(find.byType(CfmApp), matchesGoldenFile('$out/$n.png'));
+
+    await t.pumpWidget(CfmApp(controller: c));
+    await t.pump();
+    await t.tap(find.bySemanticsLabel('Menu'));
+    await t.pump();
+    await shot('nav-menu');
+    await t.tap(ft('Club'));
+    await t.pumpAndSettle();
+    await shot('club-overview');
+    await t.tap(find.bySemanticsLabel('Edit club'));
+    await t.pump();
+    await shot('club-edit');
+    await t.tap(ft('Cancel'));
+    await t.pump();
+    for (final (tab, name) in [('Store', 'club-store'), ('Season', 'club-season'), ('History', 'club-history')]) {
+      await t.tap(find.bySemanticsLabel(tab));
+      await t.pumpAndSettle();
+      await shot(name);
+    }
+    await t.tap(find.bySemanticsLabel('Store'));
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Crest 3'));
+    await t.pumpAndSettle();
+    await shot('club-crest-confirm');
+    await t.tap(ft('Cancel'));
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Shirt 2'));
+    await t.pumpAndSettle();
+    await shot('club-shirt-choose');
+    await t.tapAt(const Offset(5, 380)); // outside the dialog closes it
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Menu'));
+    await t.pump();
+    await t.tap(ft('Coach'));
+    await t.pumpAndSettle();
+    await shot('coach');
+    await t.tap(find.bySemanticsLabel('Edit coach'));
+    await t.pump();
+    await shot('coach-edit');
   });
 }

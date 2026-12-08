@@ -12,8 +12,15 @@ class RailScaffold extends StatelessWidget {
   final GameIcons icon;
   final List<Widget> trailing;
   final Widget child;
+  final EdgeInsets padding;
   const RailScaffold(
-      {super.key, required this.selected, required this.title, required this.icon, required this.child, this.trailing = const []});
+      {super.key,
+      required this.selected,
+      required this.title,
+      required this.icon,
+      required this.child,
+      this.trailing = const [],
+      this.padding = const EdgeInsets.fromLTRB(12, 10, 12, 10)});
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -21,7 +28,7 @@ class RailScaffold extends StatelessWidget {
           child: SafeArea(
             child: Column(children: [
               ScreenHeader(title: title, icon: icon, trailing: trailing, onMenu: () => showNavMenu(context, selected)),
-              Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 10), child: child)),
+              Expanded(child: Padding(padding: padding, child: child)),
             ]),
           ),
         ),

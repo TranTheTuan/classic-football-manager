@@ -77,13 +77,7 @@ class PlusTile extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(T.radiusMd),
-            gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: on ? const [T.actionTop, T.actionBottom] : const [T.panelHeaderRaised, T.panelHeader]),
-          ),
+          decoration: on ? raisedDecoration(T.actionTop, T.actionTop, T.actionBottom, split: 0.55) : charcoalDecoration(),
           child: ExcludeSemantics(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Text('+', style: barlow(size * 0.6, 800, color: on ? T.inkOnDark : T.inkOnDarkMuted, height: 1)),

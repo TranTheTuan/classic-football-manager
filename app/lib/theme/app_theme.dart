@@ -29,31 +29,46 @@ abstract final class AppText {
   static final display = barlow(T.fontDisplay, 800, color: T.inkOnDark);
 }
 
-/// The shadow.raised token.
-const raisedShadow = [BoxShadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 4)];
+/// Short soft drop shadow: surfaces sit just above what is behind them.
+const raisedShadow = [BoxShadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 3)];
 
-/// Light data row: grey gradient with a darker bottom edge, nearly square corners.
-BoxDecoration rowDecoration({bool highlight = false}) => BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: highlight ? const [T.accentGold, T.accentGoldEdge] : const [T.panelRowTop, T.panelRowBottom],
-        stops: highlight ? const [0.0, 1.6] : null,
-      ),
-      borderRadius: BorderRadius.circular(T.radiusSm),
-      boxShadow: edgeShadow(highlight ? T.accentGoldEdge : T.panelRowEdge),
+/// Corners: slightly rounded, never sharp, never pill-like.
+const cornerRadius = BorderRadius.all(Radius.circular(T.radiusMd));
+
+/// Two tones with a hard edge at [split]: a lighter face over a darker base strip. This is the
+/// app's depth cue (with [raisedShadow]); no bevels, gloss or textures on top of it.
+Gradient splitGradient(Color faceTop, Color faceBottom, Color base, [double split = 0.78]) => LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [faceTop, faceBottom, base, base],
+      stops: [0, split, split, 1],
     );
 
-/// Solid bottom edge (bevel) plus the raised drop shadow. Borders cannot mix colors with a radius.
-List<BoxShadow> edgeShadow(Color edge, [double depth = 2]) =>
-    [BoxShadow(color: edge, offset: Offset(0, depth)), ...raisedShadow.map((s) => s.scale(1))];
+/// A raised surface: split gradient, small radius, short shadow.
+BoxDecoration raisedDecoration(Color faceTop, Color faceBottom, Color base, {double split = 0.78}) => BoxDecoration(
+      gradient: splitGradient(faceTop, faceBottom, base, split),
+      borderRadius: cornerRadius,
+      boxShadow: raisedShadow,
+    );
 
-/// Charcoal bar with a faint top highlight.
+/// Light card (store items, header tile): near-white face over a grey base.
+BoxDecoration lightCard({double split = 0.78}) => raisedDecoration(T.inkOnDark, T.panelRowTop, T.panelRowBottom, split: split);
+
+/// Light data row: flat, square, separated from the next by a 1 px line.
+BoxDecoration rowDecoration({bool highlight = false}) => BoxDecoration(
+      color: highlight ? T.accentGold : T.panelRowTop,
+      border: Border(bottom: BorderSide(color: highlight ? T.accentGoldEdge : T.panelRowEdge)),
+    );
+
+List<BoxShadow> edgeShadow(Color edge, [double depth = 2]) => raisedShadow;
+
+/// Charcoal surface with a faint top-down light; [raised] is one tone lighter.
 BoxDecoration charcoalDecoration({double radius = T.radiusMd, bool raised = false}) => BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: raised ? const [T.panelHeaderRaised, T.panelHeader] : const [T.panelHeader, T.panelHeader],
+        colors: raised ? const [T.panelHeaderRaised, T.panelHeader] : const [T.panelHeaderRaised, T.panelHeader],
+        stops: raised ? null : const [0, 0.35],
       ),
       borderRadius: BorderRadius.circular(radius),
       boxShadow: raisedShadow,

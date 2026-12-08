@@ -13,6 +13,7 @@ dependencies:
   cfm_core:
     path: ../core
   flutter_svg: ^2.5.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

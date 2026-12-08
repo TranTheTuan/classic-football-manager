@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../ui/app_card.dart';
 import '../../ui/club_kit.dart';
+import '../../ui/kit_store_catalog.dart';
 import '../../ui/game_icon.dart';
 import '../../ui/info_pill.dart';
 import '../../ui/stadium_background.dart';
@@ -110,8 +111,8 @@ class _Teams extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeKit = Kit.of(m.fixture.homeId);
-    var awayKit = Kit.of(m.fixture.awayId);
+    final homeKit = g.kitFor(m.fixture.homeId);
+    var awayKit = g.kitFor(m.fixture.awayId, away: true);
     // Kit clash: the away side wears its colors reversed.
     if (awayKit.body == homeKit.body) awayKit = Kit(awayKit.trim, awayKit.body, awayKit.pattern);
     String number(String clubId, String id) => '${g.clubById(clubId).players.indexWhere((p) => p.id == id) + 1}';

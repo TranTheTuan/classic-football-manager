@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../game/game_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../ui/app_dialog.dart';
 import '../../ui/primary_button.dart';
 
 String squadCheckText(SquadCheck c) => switch (c) {
@@ -29,13 +30,12 @@ class PlayerOffers extends StatelessWidget {
     Future<void> confirm(String title, String body, VoidCallback action) async {
       final yes = await showDialog<bool>(
         context: context,
-        builder: (c) => AlertDialog(
-          backgroundColor: T.stadiumNight,
-          title: Text(title, style: AppText.heading),
+        builder: (c) => AppDialog(
+          title: title,
           content: Text(body, style: AppText.onDark),
           actions: [
-            AppButton.secondary('Cancel', expand: false, onPressed: () => Navigator.of(c).pop(false)),
-            AppButton.primary(title, expand: false, onPressed: () => Navigator.of(c).pop(true)),
+            AppButton.secondary('Cancel', expand: false, compact: true, onPressed: () => Navigator.of(c).pop(false)),
+            AppButton.primary(title, expand: false, compact: true, onPressed: () => Navigator.of(c).pop(true)),
           ],
         ),
       );

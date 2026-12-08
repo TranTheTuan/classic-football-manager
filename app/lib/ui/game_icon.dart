@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 
 /// Icons from game-icons.net (CC BY 3.0, see assets/icons/CREDITS.txt), tinted to one color.
-enum GameIcons { house, shirt, trophyCup, soccerBall, whistle, bandageRoll, cycle, soccerKick, soccerField, firstAidKit, sun, heartBeats, gavel }
+enum GameIcons { house, shirt, trophyCup, soccerBall, whistle, bandageRoll, cycle, soccerKick, soccerField, firstAidKit, sun, heartBeats, gavel, shield, tie }
 
 class GameIcon extends StatelessWidget {
   final GameIcons icon;

@@ -96,6 +96,7 @@ abstract final class T {
   // dimension.size
   static const touchTarget = 48.0;
   static const buttonHeight = 52.0;
+  static const buttonHeightCompact = 34.0;
   static const navRailWidth = 76.0;
   static const headerHeight = 56.0;
   static const rowHeight = 40.0;

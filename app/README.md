@@ -15,11 +15,15 @@ flutter analyze && flutter test
 
 ## Structure
 
-- `lib/game/`: `GameController` (state, lineup editing, chips and player care, training, money, auction, sign/sell/release, play round, next season; wall clock injectable for tests), `GameScope`, `GameData` (loads `assets/data/balance.json`, `names.json`, `training.json`)
+- `lib/game/`: `GameController` (state, lineup editing, chips and player care, training, money, auction, sign/sell/release, club and coach profiles, play round, next season, save and restore; wall clock injectable for tests), `GameScope`, `GameData` (loads `assets/data/balance.json`, `names.json`, `training.json`), `SaveStore` / `AutoSave` (saved game)
 - `lib/theme/`: "Stadium Night" design tokens (mirror of `docs/design/design-system/tokens.json`, guarded by a test), text styles, theme
 - `lib/ui/`: shared widgets (see `docs/design/design-system/component-catalog.md`)
-- `lib/screens/`: `home`, `squad` (lineup, players, tactics), `match`, `result`, `table`
+- `lib/screens/`: `home`, `squad` (lineup, players, tactics), `training`, `transfers`, `club` (overview, store, season, history), `coach`, `match`, `result`, `table`
 - `test/`: unit and widget tests; `test/web/` golden match vectors
+
+## Saved game
+
+The game saves itself to `save.json` in the app documents directory (Android: the app's private data folder) after every change and when the app goes to the background, and continues it on the next launch. A save that cannot be read is renamed `save-corrupt-<ms>.json` and a new game starts. The web build does not save.
 
 ## Assets
 
@@ -35,4 +39,4 @@ flutter analyze && flutter test
   m(){ python3 -c "import json;print(json.dumps(json.load(open('../data/$1')),separators=(',',':')))"; }
   flutter test --platform chrome test/web "--dart-define=BALANCE=$(m balance.json)" "--dart-define=NAMES=$(m names.json)"
   ```
-- Screenshots for design review (written to `docs/design/mockups/core-loop/app/` and `docs/design/mockups/training/app/`): `flutter test tool/screenshots.dart --update-goldens`
+- Screenshots for design review (written to `docs/design/mockups/{core-loop,training,auction,club-manager}/app/`): `flutter test tool/screenshots.dart --update-goldens`
