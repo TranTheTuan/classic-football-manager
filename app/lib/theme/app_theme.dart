@@ -29,6 +29,9 @@ abstract final class AppText {
   static final display = barlow(T.fontDisplay, 800, color: T.inkOnDark);
 }
 
+/// [d], or no time at all when the system asks for reduced motion.
+Duration motion(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
+
 /// Short soft drop shadow: surfaces sit just above what is behind them.
 const raisedShadow = [BoxShadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 3)];
 

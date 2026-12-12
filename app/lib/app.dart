@@ -3,8 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'game/auto_save.dart';
 import 'game/game_controller.dart';
 import 'game/game_scope.dart';
+import 'online/account_link.dart';
+import 'online/account_scope.dart';
+import 'online/friends_controller.dart';
+import 'online/online_scope.dart';
 import 'screens/club/club_screen.dart';
 import 'screens/coach/coach_screen.dart';
+import 'screens/friends/friends_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/match/match_screen.dart';
 import 'screens/result/result_screen.dart';
@@ -22,7 +27,12 @@ class CfmApp extends StatefulWidget {
   final GameController controller;
   final AutoSave? autoSave;
   final String? notice;
-  const CfmApp({super.key, required this.controller, this.autoSave, this.notice});
+  /// The friends feature; without it the Home header has no friends button.
+  final FriendsController? friends;
+
+  /// Google account link on the Coach screen; null hides it.
+  final AccountLink? account;
+  const CfmApp({super.key, required this.controller, this.autoSave, this.notice, this.friends, this.account});
 
   @override
   State<CfmApp> createState() => _CfmAppState();
@@ -63,6 +73,7 @@ class _CfmAppState extends State<CfmApp> {
       '/transfers' => const AuctionListScreen(),
       '/club' => const ClubScreen(),
       '/coach' => const CoachScreen(),
+      '/friends' => const FriendsScreen(),
       _ => const HomeScreen(),
     };
     return PageRouteBuilder(
@@ -74,14 +85,17 @@ class _CfmAppState extends State<CfmApp> {
   }
 
   @override
-  Widget build(BuildContext context) => GameScope(
-        controller: widget.controller,
-        child: MaterialApp(
-          scaffoldMessengerKey: messengerKey,
-          title: 'Classic Football Manager',
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(),
-          onGenerateRoute: _route,
-        ),
-      );
+  Widget build(BuildContext context) {
+    final app = MaterialApp(
+      scaffoldMessengerKey: messengerKey,
+      title: 'Classic Football Manager',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      onGenerateRoute: _route,
+    );
+    final friends = widget.friends;
+    final account = widget.account;
+    final withAccount = account == null ? app : AccountScope(link: account, child: app);
+    return GameScope(controller: widget.controller, child: friends == null ? withAccount : OnlineScope(controller: friends, child: withAccount));
+  }
 }

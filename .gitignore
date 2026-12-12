@@ -1,2 +1,6 @@
 .dart_tool/
 build/
+
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/

@@ -11,7 +11,7 @@ Read this file, then only the target environment's file. A line or value that st
 
 | Environment | File | URL | Trigger | Deploys via | Approves |
 |---|---|---|---|---|---|
-| local | [local.md](deployment/local.md) | FILL: URL | manual | FILL: command | nobody |
+| local | [local.md](deployment/local.md) | http://localhost (Chrome run) | manual | `flutter run -d chrome` | nobody |
 | staging | [staging.md](deployment/staging.md) | FILL: URL | FILL: branch, tag or manual | FILL: CI job or command | FILL: who |
 | production | [production.md](deployment/production.md) | FILL: URL | FILL: branch, tag or manual | FILL: CI job | FILL: who |
 
@@ -25,10 +25,10 @@ FILL: the one build command every environment shares.
 
 ## Secrets
 
-Names and store only, never values. Every variable the code reads is listed in `.env.example` and set in each remote environment. FILL: where secrets live (platform dashboard, vault, CI secrets).
+Names and store only, never values. Every variable the code reads is listed in `.env.example` and set in each remote environment. The Supabase URL and publishable (anon) key reach the app only through `--dart-define` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`); row level security protects every table. The service role key and database password are never in the app or the repo; they live in the Supabase dashboard. FILL: where the CI/build secrets live once a pipeline exists.
 
 ## Migrations
 
-FILL: the migration command and the pipeline step that runs it. Migrations are additive and backward-compatible, so the previous release still runs against the new schema.
+Database migrations are the files in `supabase/migrations/` (one timestamped SQL file per change, never edited after it ran on a remote project). They run with `supabase db push` against a linked project, after `supabase/local/run-tests.sh` passes. FILL: the pipeline step, once staging and production Supabase projects exist. Migrations are additive and backward-compatible, so the previous release still runs against the new schema.
 
 Agent guardrails: `.claude/rules/deployment.md`

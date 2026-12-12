@@ -1,0 +1,9 @@
+# Local Supabase stack settings (supabase start). Remote projects are configured in the dashboard.
+project_id = "classic-football-manager"
+
+[auth]
+# Players get an account on first launch without signing up; Google is linked later.
+enable_anonymous_sign_ins = true
+
+[db.migrations]
+enabled = true

@@ -35,12 +35,14 @@ class AutoSave {
   final GameController game;
   final SaveStore store;
   final void Function(String notice) notify;
+  /// Called after each successful write (the online profile is published from here).
+  final void Function()? onSaved;
   final Duration delay;
   Timer? _timer;
   String? _last;
   bool _failShown = false;
 
-  AutoSave(this.game, this.store, this.notify, {this.delay = const Duration(milliseconds: 500)}) {
+  AutoSave(this.game, this.store, this.notify, {this.delay = const Duration(milliseconds: 500), this.onSaved}) {
     game.addListener(_changed);
   }
 
@@ -56,6 +58,7 @@ class AutoSave {
       await store.write(json);
       _last = json;
       _failShown = false;
+      onSaved?.call();
     } catch (_) {
       if (!_failShown) notify(saveFailedNotice);
       _failShown = true;

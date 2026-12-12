@@ -1,5 +1,6 @@
 // Mirror of docs/design/design-system/tokens.json ("Stadium Night"). tokens_test.dart keeps them equal.
-import 'dart:ui';
+
+import 'package:flutter/animation.dart';
 
 abstract final class T {
   // color.stadium
@@ -102,6 +103,12 @@ abstract final class T {
   static const rowHeight = 40.0;
   static const designWidth = 844.0;
   static const designHeight = 390.0;
+  // motion
+  static const motionFast = Duration(milliseconds: 180);
+  static const motionBase = Duration(milliseconds: 250);
+  static const motionSlow = Duration(milliseconds: 420);
+  static const easeOut = Curves.easeOutCubic;
+  static const easeIn = Curves.easeInCubic;
   // font.size
   static const fontDisplay = 36.0;
   static const fontTitle = 28.0;

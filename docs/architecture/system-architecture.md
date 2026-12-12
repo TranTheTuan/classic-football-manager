@@ -26,3 +26,8 @@ Same seed + same input = same output on every platform. Integer-only outcome mat
 ## State JSON
 
 `SeasonState.toJson()` / `fromJson()` (plain JSON types, `schemaVersion: 1`) include full squads, fixtures, results and yellow counts. `fromJson` throws `FormatException` on a wrong version or malformed data. Saves, slots and migrations come in a later plan.
+
+## Online (friends)
+
+The career stays on the device. Friends use Supabase (Postgres with row level security, anonymous auth; `supabase/migrations/`). The app holds only the project URL and publishable key (`--dart-define`). Tables: `profiles` (friend code and a published club snapshot), `friend_requests`, `friendships`; all changes to them go through `security definer` RPCs (`lookup_code`, `send_request`, `respond_request`, `cancel_request`, `remove_friend`). The app publishes a snapshot after auto-save (at most once a minute) and reads friends through `app/lib/online/`; without a network the game is unchanged and only the Friends screen says it needs a connection. An anonymous account can be linked to Google (Coach screen) so a new device restores the same code and friends. Setup and commands: `docs/conventions/stack-notes.md`, `docs/conventions/deployment/local.md`.
+

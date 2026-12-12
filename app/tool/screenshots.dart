@@ -6,10 +6,15 @@ import 'dart:io';
 import 'package:cfm_app/app.dart';
 import 'package:cfm_app/game/game_controller.dart';
 import 'package:cfm_app/game/game_data.dart';
+import 'package:cfm_app/online/friends_api.dart';
+import 'package:cfm_app/online/friends_controller.dart';
+import 'package:cfm_app/online/online_session.dart';
+import 'package:cfm_app/online/profile_snapshot.dart';
 import 'package:cfm_core/cfm_core.dart';
-import 'package:material_ui/material_ui.dart' show Icons, Size, UniqueKey;
+import 'package:material_ui/material_ui.dart' show Icons, Size, TextField, UniqueKey;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../test/online/fake_friends_api.dart';
 import '../test/test_fonts.dart';
 
 Map<String, dynamic> j(String f) => jsonDecode(File('../data/$f').readAsStringSync());
@@ -118,7 +123,7 @@ void main() {
     await t.pumpWidget(CfmApp(controller: c));
     await settle();
     await t.tap(find.bySemanticsLabel('Menu'));
-    await t.pump();
+    await t.pumpAndSettle(); // the menu slides in
     await t.tap(ft('Transfers'));
     await settle();
     await shot('auction-list');
@@ -161,7 +166,7 @@ void main() {
     await t.pumpWidget(CfmApp(controller: c, key: UniqueKey()));
     await settle();
     await t.tap(find.bySemanticsLabel('Menu'));
-    await t.pump();
+    await t.pumpAndSettle(); // the menu slides in
     await t.tap(ft('Transfers'));
     await settle();
     now = t0 + 181000;
@@ -172,7 +177,7 @@ void main() {
     await settle();
     await shot('auction-pending-full');
     await t.tap(find.bySemanticsLabel('Menu'));
-    await t.pump();
+    await t.pumpAndSettle(); // the menu slides in
     await t.tap(ft('Squad'));
     await settle();
     await t.tap(find.bySemanticsLabel('Players'));
@@ -182,6 +187,61 @@ void main() {
     await t.tap(ft('Offers'));
     await settle();
     await shot('player-offers');
+  });
+
+  testWidgets('friends', (t) async {
+    const out = '../../docs/design/mockups/friends/app';
+    t.view.physicalSize = const Size(844, 390);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final data = GameData.fromJson(j('balance.json'), j('names.json'), j('training.json'));
+    GameController club(int seed, String coach, String name, String country, int shirt, int crest, {int rounds = 6}) {
+      final g = GameController(data, seed: seed, clock: () => 1700000000000 + seed * 90000000)
+        ..updateCoach(name: coach, country: country)
+        ..updateClub(name: name, country: country, fanClub: '$name Fans', city: 'Lisbon')
+        ..setShirt(ShirtSlot.home, shirt)
+        ..setCrest(crest);
+      for (var i = 0; i < rounds; i++) {
+        g.playRound();
+      }
+      return g;
+    }
+
+    final me = club(3, 'Tuan', 'Hanam United', 'Vietnam', 2, 1);
+    final api = FakeFriendsApi()
+      ..add('MMMMMMMMMM', 'u1', buildProfileSnapshot(club(11, 'Jose Mourinho', 'Mourinho FC', 'Portugal', 4, 2, rounds: 7)),
+          relation: Relation.friend)
+      ..add('BBBBBBBBBB', 'u2', buildProfileSnapshot(club(12, 'Ana Silva', 'Porto Rovers', 'Portugal', 6, 3)), relation: Relation.friend)
+      ..add('RRRRRRRRRR', 'u3', buildProfileSnapshot(club(13, 'Kenji Mori', 'Osaka Dynamos', 'Japan', 3, 4)), relation: Relation.received)
+      ..add('NNNNNNNNNN', 'u4', buildProfileSnapshot(club(14, 'Lena Fischer', 'Hamburg Harbour', 'Germany', 5, 5, rounds: 8)));
+    final friends = FriendsController(OnlineSession(() async => api));
+    Future<void> shot(String n) => expectLater(find.byType(CfmApp), matchesGoldenFile('$out/$n.png'));
+
+    await t.pumpWidget(CfmApp(controller: me, friends: friends));
+    await t.pumpAndSettle();
+    await shot('home-friends-button');
+    await t.tap(find.bySemanticsLabel(RegExp('^Friends')));
+    await t.pumpAndSettle();
+    await shot('friends-list');
+    await t.tap(ft('Add friend').first);
+    await t.pumpAndSettle();
+    await shot('add-friend');
+    await t.enterText(find.byType(TextField).last, 'zzzz-zzzz-zz');
+    await t.tap(ft('Send'));
+    await t.pumpAndSettle();
+    await shot('add-friend-error');
+    await t.enterText(find.byType(TextField).last, 'nnnn-nnnn-nn');
+    await t.tap(ft('Send'));
+    await t.pumpAndSettle();
+    await shot('compare-overview-stranger');
+    await t.tap(find.bySemanticsLabel('Close'));
+    await t.pumpAndSettle();
+    await t.tap(ft('Mourinho FC'));
+    await t.pumpAndSettle();
+    await shot('compare-overview-friend');
+    await t.tap(ft('Squad'));
+    await t.pumpAndSettle();
+    await shot('compare-squad');
   });
 
   testWidgets('club and coach', (t) async {
@@ -205,7 +265,7 @@ void main() {
     await t.pumpWidget(CfmApp(controller: c));
     await t.pump();
     await t.tap(find.bySemanticsLabel('Menu'));
-    await t.pump();
+    await t.pumpAndSettle(); // the menu slides in
     await shot('nav-menu');
     await t.tap(ft('Club'));
     await t.pumpAndSettle();
@@ -233,7 +293,7 @@ void main() {
     await t.tapAt(const Offset(5, 380)); // outside the dialog closes it
     await t.pumpAndSettle();
     await t.tap(find.bySemanticsLabel('Menu'));
-    await t.pump();
+    await t.pumpAndSettle(); // the menu slides in
     await t.tap(ft('Coach'));
     await t.pumpAndSettle();
     await shot('coach');

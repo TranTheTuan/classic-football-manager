@@ -15,6 +15,11 @@ class FormationPitch extends StatelessWidget {
   /// Optional second team, drawn mirrored on the right half.
   final Formation? awayFormation;
   final Widget Function(BuildContext context, int slot)? awaySlotBuilder;
+  /// When set, each home slot is keyed by `keyOf(slot)` (a player id) and glides to its new slot
+  /// when that player moves. [startAt] gives, for a key, a global point to draw its centre at first
+  /// (where the user dropped it); once it returns null the child glides from there to its slot.
+  final String Function(int slot)? keyOf;
+  final Offset? Function(String key)? startAt;
 
   const FormationPitch({
     super.key,
@@ -25,6 +30,8 @@ class FormationPitch extends StatelessWidget {
     this.depthScale = 0.86,
     this.awayFormation,
     this.awaySlotBuilder,
+    this.keyOf,
+    this.startAt,
   });
 
   /// Fractions (0-1) of the pitch for a slot's center: (left, top).
@@ -36,7 +43,7 @@ class FormationPitch extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext pitchContext) => Container(
         decoration: BoxDecoration(
           color: T.pitchGrassDark,
           borderRadius: BorderRadius.circular(T.radiusMd),
@@ -47,21 +54,30 @@ class FormationPitch extends StatelessWidget {
         child: LayoutBuilder(builder: (context, c) {
           return Stack(clipBehavior: Clip.none, children: [
             Positioned.fill(child: CustomPaint(painter: _Markings())),
-            for (final (f, build, flip) in [
-              (formation, slotBuilder, mirror),
-              if (awayFormation != null) (awayFormation!, awaySlotBuilder!, true),
+            for (final (f, build, flip, home) in [
+              (formation, slotBuilder, mirror, true),
+              if (awayFormation != null) (awayFormation!, awaySlotBuilder!, true, false),
             ])
               for (var i = 0; i < f.slots.length; i++)
-                Builder(builder: (context) {
-                  final (l, t) = place(f.slots[i], mirror: flip, depthScale: depthScale);
-                  return Positioned(
-                    left: l * c.maxWidth - slotSize / 2,
-                    top: t * c.maxHeight - slotSize / 2,
-                    width: slotSize,
-                    height: slotSize,
-                    child: build(context, i),
-                  );
-                }),
+                Builder(
+                  key: home && keyOf != null ? ValueKey(keyOf!(i)) : null,
+                  builder: (context) {
+                    final (l, t) = place(f.slots[i], mirror: flip, depthScale: depthScale);
+                    final key = home ? keyOf?.call(i) : null;
+                    final from = key == null ? null : startAt?.call(key);
+                    final box = from == null ? null : pitchContext.findRenderObject() as RenderBox?;
+                    final at = box == null || !box.hasSize ? null : box.globalToLocal(from!);
+                    return AnimatedPositioned(
+                      duration: key == null || at != null ? Duration.zero : motion(context, T.motionSlow),
+                      curve: T.easeOut,
+                      left: (at?.dx ?? l * c.maxWidth) - slotSize / 2,
+                      top: (at?.dy ?? t * c.maxHeight) - slotSize / 2,
+                      width: slotSize,
+                      height: slotSize,
+                      child: build(context, i),
+                    );
+                  },
+                ),
           ]);
         }),
       );
