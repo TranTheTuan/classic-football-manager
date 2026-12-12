@@ -2,6 +2,7 @@ import 'package:cfm_core/cfm_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../game/game_scope.dart';
+import '../../online/account_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../ui/game_icon.dart';
@@ -114,6 +115,7 @@ class _CoachScreenState extends State<CoachScreen> {
               Expanded(child: info),
             ]),
           ),
+          const _AccountPanel(),
           const SizedBox(height: T.spaceSm),
           InfoGrid([
             ('Team strength', Row(mainAxisSize: MainAxisSize.min, children: [
@@ -152,4 +154,43 @@ class _EmptyForm extends StatelessWidget {
         decoration: BoxDecoration(color: T.panelRowBottom, borderRadius: BorderRadius.circular(T.radiusSm)),
         child: Text('-', style: AppText.rowMuted),
       );
+}
+
+/// Link the online account to Google so a new device or reinstall keeps the friend code and friends.
+class _AccountPanel extends StatelessWidget {
+  const _AccountPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final a = AccountScope.maybeOf(context);
+    if (a == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: T.spaceSm),
+      child: Container(
+        padding: const EdgeInsets.all(T.spaceMd),
+        decoration: charcoalDecoration(),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(a.linked ? 'Google account linked' : 'Online account', style: AppText.onDark.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(
+                a.linked
+                    ? 'Sign in with Google on another device to get your friend code and friends back.'
+                    : 'Without a link, clearing the app data loses your friend code and friends.',
+                style: AppText.onDark,
+              ),
+              if (a.message != null) Text(a.message!, style: AppText.onDark.copyWith(color: T.resultLoss)),
+            ]),
+          ),
+          const SizedBox(width: T.spaceSm),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            if (!a.linked) AppButton.primary('Link Google', expand: false, compact: true, onPressed: a.working ? null : a.linkGoogle),
+            if (!a.linked) const SizedBox(height: 4),
+            if (!a.linked) AppButton.secondary('Sign in with Google', expand: false, compact: true, onPressed: a.working ? null : a.signInWithGoogle),
+          ]),
+        ]),
+      ),
+    );
+  }
 }

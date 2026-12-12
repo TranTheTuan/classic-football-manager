@@ -14,6 +14,7 @@ dependencies:
     path: ../core
   flutter_svg: ^2.5.1
   path_provider: ^2.1.6
+  supabase_flutter: ^2.18.5
 
 dev_dependencies:
   flutter_test:

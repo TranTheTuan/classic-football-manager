@@ -19,6 +19,7 @@ Agents read the version of each library from the lockfile and check its APIs aga
 - Icons: `flutter_svg` renders game-icons.net SVGs from `app/assets/icons` (background square removed, tinted with `ColorFilter`); keep `CREDITS.txt` in sync when adding one.
 - `BoxDecoration` cannot combine a `borderRadius` with a `Border` whose sides differ in color: draw bevel edges with a solid offset `BoxShadow` (`edgeShadow()` in `app_theme.dart`).
 - Data: `data/*.json` is the only copy; `app/pubspec.yaml` declares `../data/...` as assets (works; served at `/data/` on web).
+- Online: `supabase_flutter` 2.18.5 (Supabase, first network dependency), only through `app/lib/online/`. Without `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` defines the session is `disabled` and the game runs offline as before.
 - Tests: `package:test`; lints: `package:lints/recommended`. No runtime dependencies.
 
 ## Pitfalls
@@ -27,6 +28,14 @@ Agents read the version of each library from the lockfile and check its APIs aga
 - `core` tests that read files (`dart:io`) cannot run with `-p chrome`; only `test/rng` does.
 - Use the project `Rng`, never `dart:math` Random, so results match across platforms.
 - `Balance.ints` and `integer` reject negative values; store signed modifiers as per-mille multipliers (for example 970).
+
+## Online pitfalls
+
+- `Supabase.initialize` takes `publishableKey`; `anonKey` is deprecated in 2.18.x. Never pass a service role key.
+- The session is stored on the device by the package, so call `signInAnonymously()` only when `auth.currentSession` is null, otherwise every launch makes a new account.
+- `rpc` returns the decoded JSON (`Map`); the friend functions answer `{error: code}` instead of throwing, which `SupabaseFriendsApi` maps to `FriendsFailure`.
+- Google link and sign-in go through the browser and return to `redirectTo` (`authRedirect` in `app/lib/online/account_link.dart`): the app origin on the web, the deep link `io.cfm.app://login-callback` on Android (intent-filter in `AndroidManifest.xml`, `launchMode="singleTop"`; `supabase_flutter` reads the link through `app_links`). Both must be in Supabase Authentication, URL Configuration, Redirect URLs, or Supabase falls back to its Site URL (`localhost:3000` by default). Linking also needs Manual linking enabled. Other platforms have no account panel.
+- Friend rules live in `supabase/migrations/`; run `supabase/local/run-tests.sh` after changing them.
 
 ## Commands
 

@@ -26,7 +26,7 @@ Finder ft(String s) => find.byWidgetPredicate((w) => w is Text && w.data?.toLowe
 /// Opens the header menu (the logo) and picks a tab.
 Future<void> goTab(WidgetTester t, String label) async {
   await t.tap(find.bySemanticsLabel('Menu'));
-  await t.pump();
+  await t.pumpAndSettle(); // the menu slides in
   await t.tap(ft(label));
   await t.pumpAndSettle();
 }

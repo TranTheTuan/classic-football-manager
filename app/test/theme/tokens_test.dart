@@ -51,6 +51,15 @@ void main() {
     dims.forEach((path, v) => expect(px(path), v, reason: path));
   });
 
+  test('motion equals tokens.json', () {
+    int ms(String path) => int.parse((at(path) as String).replaceAll('ms', ''));
+    expect([ms('motion.duration.fast'), ms('motion.duration.base'), ms('motion.duration.slow')],
+        [T.motionFast.inMilliseconds, T.motionBase.inMilliseconds, T.motionSlow.inMilliseconds]);
+    for (final (path, c) in [('motion.curve.ease-out', T.easeOut), ('motion.curve.ease-in', T.easeIn)]) {
+      expect(at(path), [c.a, c.b, c.c, c.d], reason: path);
+    }
+  });
+
   test('no color literals outside tokens.dart', () {
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (f.path.endsWith('tokens.dart')) continue;

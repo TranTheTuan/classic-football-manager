@@ -14,6 +14,7 @@ import '../../ui/result_chip.dart';
 import '../../ui/game_icon.dart';
 import '../../ui/info_pill.dart';
 import '../../ui/star_rating.dart';
+import '../friends/friends_button.dart';
 import '../lineup_issue_text.dart';
 
 String ordinal(int n) {
@@ -32,6 +33,7 @@ class HomeScreen extends StatelessWidget {
       title: g.userClub.name,
       icon: GameIcons.house,
       trailing: [
+        const FriendsButton(),
         const MoneyTile(),
         InfoPill('Season ${g.season} · ${g.isOver ? 'Complete' : 'Round ${g.round + 1}/${g.state.fixtures.length}'}'),
         InfoPill(ordinal(g.position), color: T.accentGold, leading: const GameIcon(GameIcons.trophyCup, size: 20, color: T.accentGold)),

@@ -76,6 +76,22 @@ void main() {
     }
   });
 
+  testWidgets('onSaved runs after each successful write and not after a failed one', (t) async {
+    final g = GameController(data, seed: 5, clock: clock);
+    final store = _FailingStore();
+    var saved = 0;
+    AutoSave(g, store, (_) {}, onSaved: () => saved++);
+    g.setCrest(1);
+    await t.pump(const Duration(seconds: 1));
+    expect(saved, 0);
+
+    final ok = MemorySaveStore();
+    AutoSave(g, ok, (_) {}, onSaved: () => saved++);
+    g.setCrest(2);
+    await t.pump(const Duration(seconds: 1));
+    expect(saved, 1);
+  });
+
   testWidgets('a failed write shows the notice once and retries on the next change', (t) async {
     {
       final g = GameController(data, seed: 5, clock: clock);
