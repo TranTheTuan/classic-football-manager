@@ -1,5 +1,6 @@
 import '../game/game_controller.dart';
 import '../ui/star_rating.dart';
+import 'match_snapshot.dart';
 
 /// Bump when a field changes meaning; readers ignore fields they do not know.
 const profileVersion = 1;
@@ -17,6 +18,7 @@ Map<String, dynamic> buildProfileSnapshot(GameController g) {
   final ageSum = g.squad.fold<int>(0, (a, p) => a + p.age);
   return {
     'profileVersion': profileVersion,
+    'match': buildMatchSnapshot(g),
     'coach': {'name': g.coachProfile.name, 'country': g.coachProfile.country},
     'club': {
       'id': club.id, // seeds the generated kit and crest, which are store item 0

@@ -2,7 +2,10 @@ import 'package:cfm_core/cfm_core.dart' as core;
 import 'package:cfm_core/cfm_core.dart';
 import 'package:flutter/foundation.dart';
 
+import '../ui/club_kit.dart' show Kit;
+import '../ui/kit_store_catalog.dart';
 import 'game_data.dart';
+import 'live_match_controller.dart';
 import 'lineup_editing.dart';
 import 'lineup_editing.dart' as le;
 
@@ -137,15 +140,25 @@ class GameController extends ChangeNotifier {
   int get injuredCount => squad.where((p) => p.isInjured(round)).length;
   int get suspendedCount => squad.where((p) => p.isSuspended).length;
 
+  /// The user's finished matches of this season, oldest first.
+  List<FixtureResult> get _userResults => [
+        for (final r in state.results)
+          if (r.fixture.homeId == userClubId || r.fixture.awayId == userClubId) r
+      ];
+
+  /// The user's most recent finished match this season (score only), or null.
+  FixtureResult? get lastUserResult => _userResults.lastOrNull;
+
   /// Results of the user's finished matches, oldest first, at most 5.
   List<String> get lastFive {
-    final out = <String>[];
-    for (final r in state.results) {
-      final home = r.fixture.homeId == userClubId;
-      if (!home && r.fixture.awayId != userClubId) continue;
-      final mine = home ? r.homeGoals : r.awayGoals, theirs = home ? r.awayGoals : r.homeGoals;
-      out.add(mine > theirs ? 'W' : (mine == theirs ? 'D' : 'L'));
-    }
+    final out = <String>[
+      for (final r in _userResults)
+        () {
+          final home = r.fixture.homeId == userClubId;
+          final mine = home ? r.homeGoals : r.awayGoals, theirs = home ? r.awayGoals : r.homeGoals;
+          return mine > theirs ? 'W' : (mine == theirs ? 'D' : 'L');
+        }()
+    ];
     return out.length <= 5 ? out : out.sublist(out.length - 5);
   }
 
@@ -348,6 +361,69 @@ class GameController extends ChangeNotifier {
     state = next;
     lastRound = played;
     if (!state.isOver) _draft = repairForRound(_draft, squad, state.round, _b);
+    notifyListeners();
+  }
+
+  RoundInProgress? _rip;
+
+  /// The user's match while it is being played (null otherwise).
+  LiveMatchController? live;
+
+  /// Starts the user's match live; every other fixture is already decided and the season does not
+  /// change until [finishMatch].
+  void startMatch({Duration? tick}) {
+    if (!canPlay) throw StateError('cannot play: ${isOver ? 'season over' : issues}');
+    live?.dispose();
+    final rip = core.startRound(state, seed * 1000 + state.season, _b,
+        userClubId: userClubId, choice: TeamChoice(lineup: lineup, tactics: _tactics));
+    _rip = rip;
+    final f = rip.fixture;
+    var awayKit = kitFor(f.awayId, away: true);
+    final homeKit = kitFor(f.homeId);
+    // Kit clash: the away side wears its colors reversed.
+    if (awayKit.body == homeKit.body) awayKit = Kit(awayKit.trim, awayKit.body, awayKit.pattern);
+    final info = {
+      Side.home: SideInfo(f.homeId, clubById(f.homeId).name, homeKit),
+      Side.away: SideInfo(f.awayId, clubById(f.awayId).name, awayKit),
+    };
+    live = tick == null ? LiveMatchController(rip.live, info: info) : LiveMatchController(rip.live, info: info, baseTick: tick);
+    notifyListeners();
+  }
+
+  /// Applies the finished live match to the season.
+  void finishMatch() {
+    final rip = _rip;
+    if (rip == null) throw StateError('no match in progress');
+    final (next, played) = core.finishRound(rip);
+    state = next;
+    lastRound = played;
+    _rip = null;
+    live?.dispose();
+    live = null;
+    if (!state.isOver) _draft = repairForRound(_draft, squad, state.round, _b);
+    notifyListeners();
+  }
+
+  /// Starts a friendly against [friend] (a published squad, played by the AI). The season, cash and
+  /// player state stay as they are; both squads are fielded fresh.
+  void startFriendly(TeamSheet friend, SideInfo friendInfo, {Duration? tick}) {
+    if (!canPlay) throw StateError('cannot play: ${isOver ? 'season over' : issues}');
+    if (_rip != null) throw StateError('a league match is in progress');
+    live?.dispose();
+    final user = TeamSheet(lineup, _tactics, {for (final p in squad) p.id: p});
+    final match = core.startFriendly(user, friend, Side.home, seed * 1000 + (now() & 0xFFFFFF), _b);
+    _rip = null;
+    live = LiveMatchController(match,
+        friendly: true,
+        info: {Side.home: SideInfo(userClubId, userClub.name, kitFor(userClubId)), Side.away: friendInfo},
+        baseTick: tick ?? const Duration(milliseconds: 2500));
+    notifyListeners();
+  }
+
+  /// Drops a friendly match (it never touches the season).
+  void finishFriendly() {
+    live?.dispose();
+    live = null;
     notifyListeners();
   }
 

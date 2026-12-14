@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:cfm_app/app.dart';
 import 'package:cfm_app/game/game_controller.dart';
 import 'package:cfm_app/game/game_data.dart';
+import 'package:cfm_app/game/match_draft.dart';
 import 'package:cfm_app/online/friends_api.dart';
 import 'package:cfm_app/online/friends_controller.dart';
 import 'package:cfm_app/online/online_session.dart';
@@ -46,13 +47,35 @@ void main() {
     await goTab(t, 'Home');
     await t.tap(ft('Play round'));
     await t.pump();
-    await t.pump(const Duration(seconds: 12));
+    // The match runs on its own clock; pumping time plays minutes (a repeating timer never settles).
+    await t.pump(const Duration(seconds: 60));
     await shot('match');
-    await t.tap(ft('Skip to end'));
+    Future<void> openPage(String label) async {
+      await t.tap(find.bySemanticsLabel(label));
+      await t.pump(const Duration(milliseconds: 500));
+    }
+
+    await openPage('Opponent');
+    await shot('match-opponent');
+    await openPage('Tactics');
+    await shot('match-tactics');
+    await openPage('Lineup');
+    final draft = c.live!.draft;
+    draft.swap(const DraftSlot(5), DraftBench(draft.bench.first));
+    await t.pump(const Duration(milliseconds: 300));
+    await shot('match-lineup-draft');
+    c.live!.confirm();
+    await t.pump(const Duration(milliseconds: 300));
+    await shot('match-lineup');
+    // ignore: invalid_use_of_visible_for_testing_member
+    c.live!.playOut();
     await t.pump();
     await t.tap(ft('See result'));
     await t.pumpAndSettle();
     await shot('result');
+    await t.tap(ft('Continue'));
+    await t.pumpAndSettle();
+    await shot('home-after-match');
   });
 
   testWidgets('training and player care', (t) async {

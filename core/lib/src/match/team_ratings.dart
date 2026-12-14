@@ -11,8 +11,10 @@ class PitchPlayer {
   int baseOverall; // at slotPos
   int condMilli; // condition x1000
   int yellows = 0;
+  /// Index of the kickoff formation slot this player fills (kept when subs and swaps happen).
+  int slot;
 
-  PitchPlayer(this.player, this.slotPos, Balance b)
+  PitchPlayer(this.player, this.slotPos, Balance b, {this.slot = 0})
       : baseOverall = player.attributes.overall(slotPos, b),
         condMilli = player.condition * 1000;
 

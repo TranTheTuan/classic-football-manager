@@ -13,3 +13,14 @@ String issueText(LineupIssue i, Map<String, Player> players) {
     LineupIssueKind.benchTooLarge => 'The bench can hold 7 players.',
   };
 }
+
+/// Plain-words reason a live change was refused.
+String changeIssueText(ChangeIssue i) => switch (i) {
+      ChangeIssue.finished => 'The match is over.',
+      ChangeIssue.unknownOut => 'That player is no longer on the pitch.',
+      ChangeIssue.unknownIn => 'That player is not on the bench.',
+      ChangeIssue.subLimit => 'No substitutions left.',
+      ChangeIssue.sentOff => 'A sent-off player cannot be moved.',
+      ChangeIssue.sameSlot => 'Pick two different players.',
+      ChangeIssue.goalkeeperSwap => 'The goalkeeper cannot swap positions.',
+    };

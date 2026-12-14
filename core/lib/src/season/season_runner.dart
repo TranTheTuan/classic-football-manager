@@ -1,8 +1,10 @@
 import '../ai/ai_tactics.dart';
 import '../ai/auto_lineup.dart';
+import '../match/live_match.dart';
 import '../match/match_event.dart';
 import '../match/match_input.dart';
 import '../match/match_result.dart';
+import '../match/match_session.dart';
 import '../match/match_simulator.dart';
 import '../model/balance.dart';
 import '../model/club.dart';
@@ -42,20 +44,91 @@ class PlayedMatch {
   final played = <PlayedMatch>[];
 
   for (var m = 0; m < s.fixtures[round].length; m++) {
-    final f = s.fixtures[round][m];
-    final home = byId[f.homeId]!, away = byId[f.awayId]!;
-    final hc = choices[f.homeId], ac = choices[f.awayId];
-    final hl = _lineup(hc, home, round, b), al = _lineup(ac, away, round, b);
-    final hs = {for (final p in home.players) p.id: p}, as = {for (final p in away.players) p.id: p};
-    final hStr = lineupStrength(hl, hs, b), aStr = lineupStrength(al, as, b);
-    final ht = hc?.tactics ?? aiTactics(hStr, aStr, b), at = ac?.tactics ?? aiTactics(aStr, hStr, b);
-    final input = MatchInput(TeamSheet(hl, ht, hs), TeamSheet(al, at, as), b, halftimeChanges: {
-      if (hc?.halftime != null) Side.home: hc!.halftime!,
-      if (ac?.halftime != null) Side.away: ac!.halftime!,
-    });
-    played.add(PlayedMatch(f, simulate(input, roundRng.fork('m$m').next()), hl, al, ht, at));
+    final p = _prepare(s, m, b, choices, byId);
+    played.add(PlayedMatch(p.fixture, simulate(p.input, roundRng.fork('m$m').next()), p.homeLineup, p.awayLineup,
+        p.homeTactics, p.awayTactics));
   }
   return (_apply(s, played, b, choices.keys.toSet()), played);
+}
+
+class _Prepared {
+  final Fixture fixture;
+  final MatchInput input;
+  final Lineup homeLineup, awayLineup;
+  final Tactics homeTactics, awayTactics;
+  const _Prepared(this.fixture, this.input, this.homeLineup, this.awayLineup, this.homeTactics, this.awayTactics);
+}
+
+/// Lineups, tactics and match input of fixture [m] in the current round.
+_Prepared _prepare(SeasonState s, int m, Balance b, Map<String, TeamChoice> choices, Map<String, Club> byId) {
+  final round = s.round;
+  final f = s.fixtures[round][m];
+  final home = byId[f.homeId]!, away = byId[f.awayId]!;
+  final hc = choices[f.homeId], ac = choices[f.awayId];
+  final hl = _lineup(hc, home, round, b), al = _lineup(ac, away, round, b);
+  final hs = {for (final p in home.players) p.id: p}, as = {for (final p in away.players) p.id: p};
+  final hStr = lineupStrength(hl, hs, b), aStr = lineupStrength(al, as, b);
+  final ht = hc?.tactics ?? aiTactics(hStr, aStr, b), at = ac?.tactics ?? aiTactics(aStr, hStr, b);
+  final input = MatchInput(TeamSheet(hl, ht, hs), TeamSheet(al, at, as), b, halftimeChanges: {
+    if (hc?.halftime != null) Side.home: hc!.halftime!,
+    if (ac?.halftime != null) Side.away: ac!.halftime!,
+  });
+  return _Prepared(f, input, hl, al, ht, at);
+}
+
+/// A round whose user match is still being played; every other fixture is already decided.
+class RoundInProgress {
+  final SeasonState _state;
+  final Balance _b;
+  final String _userClubId;
+  final List<PlayedMatch?> _played;
+  final int _userIndex;
+  final _Prepared _user;
+  final LiveMatch live;
+  RoundInProgress._(this._state, this._b, this._userClubId, this._played, this._userIndex, this._user, this.live);
+
+  Side get userSide => live.userSide;
+  Fixture get fixture => _user.fixture;
+}
+
+/// Like [playRound], but the user's match stays live: all other fixtures are simulated now, with the
+/// same seeds [playRound] uses, and [finishRound] applies the post-match effects once it is over.
+RoundInProgress startRound(SeasonState s, int seed, Balance b, {required String userClubId, required TeamChoice choice}) {
+  if (s.isOver) throw StateError('season is over');
+  final byId = {for (final c in s.clubs) c.id: c};
+  final fixtures = s.fixtures[s.round];
+  final idx = fixtures.indexWhere((f) => f.homeId == userClubId || f.awayId == userClubId);
+  if (idx < 0) throw ArgumentError('club has no fixture this round: $userClubId');
+  final choices = {userClubId: choice};
+  final roundRng = Rng(seed).fork('round${s.round}');
+  final played = <PlayedMatch?>[];
+  _Prepared? user;
+  LiveMatch? live;
+  for (var m = 0; m < fixtures.length; m++) {
+    final p = _prepare(s, m, b, choices, byId);
+    final matchSeed = roundRng.fork('m$m').next();
+    if (m == idx) {
+      user = p;
+      live = LiveMatch(MatchSession(p.input, matchSeed), p.fixture.homeId == userClubId ? Side.home : Side.away);
+      played.add(null);
+    } else {
+      played.add(PlayedMatch(p.fixture, simulate(p.input, matchSeed), p.homeLineup, p.awayLineup, p.homeTactics, p.awayTactics));
+    }
+  }
+  return RoundInProgress._(s, b, userClubId, played, idx, user!, live!);
+}
+
+/// Ends a round started with [startRound]; the live match must have reached full time.
+(SeasonState, List<PlayedMatch>) finishRound(RoundInProgress r) {
+  if (!r.live.finished) throw StateError('match not finished');
+  final u = r._user;
+  final played = [
+    for (var i = 0; i < r._played.length; i++)
+      i == r._userIndex
+          ? PlayedMatch(u.fixture, r.live.session.result(), u.homeLineup, u.awayLineup, u.homeTactics, u.awayTactics)
+          : r._played[i]!
+  ];
+  return (_apply(r._state, played, r._b, {r._userClubId}), played);
 }
 
 Lineup _lineup(TeamChoice? choice, Club club, int round, Balance b) {

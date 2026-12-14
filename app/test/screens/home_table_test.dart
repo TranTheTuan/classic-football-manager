@@ -28,7 +28,7 @@ void main() {
     expect(ft(c.userClub.name), findsWidgets);
     expect(ft(c.opponent!.name), findsWidgets);
     expect(ft('Squad ready'), findsOneWidget);
-    expect(ft('No matches played yet'), findsOneWidget);
+    expect(ft('No matches played yet'), findsNWidgets(2)); // Form and Last result
     expect(ft('Play round'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
@@ -98,12 +98,19 @@ void main() {
     expect(c.season, 2);
   });
 
-  testWidgets('play round plays and opens the match route', (t) async {
+  testWidgets('play round opens the live match; the round counts once the match is over', (t) async {
     final c = GameController(data, seed: 3);
     await boot(t, c);
     await t.tap(ft('Play round'));
+    await t.pump();
+    expect(c.round, 0);
+    expect(c.live, isNotNull);
+    expect(ft('Live'), findsWidgets);
+    c.live!.playOut();
+    await t.pump();
+    await t.tap(ft('See result'));
     await t.pumpAndSettle();
     expect(c.round, 1);
-    expect(ft('Key moments'), findsOneWidget);
+    expect(c.live, isNull);
   });
 }

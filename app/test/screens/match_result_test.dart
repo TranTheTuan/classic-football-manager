@@ -5,7 +5,6 @@ import 'package:cfm_app/app.dart';
 import 'package:cfm_app/game/game_controller.dart';
 import 'package:cfm_app/game/game_data.dart';
 import 'package:cfm_app/screens/match/event_text.dart';
-import 'package:cfm_app/screens/match/match_playback.dart';
 import 'package:cfm_core/cfm_core.dart';
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
@@ -20,28 +19,7 @@ GameController played() => GameController(data, seed: 3)..playRound();
 void main() {
   setUpAll(loadAppFonts);
 
-  group('playback', () {
-    test('eventsUpTo is monotonic and complete at the end', () {
-      final ev = played().userMatch!.result.events;
-      expect(eventsUpTo(ev, 0).every((e) => e.minute == 0), isTrue);
-      expect(eventsUpTo(ev, 45).any((e) => e.type == EventType.halftime), isTrue);
-      expect(eventsUpTo(ev, ev.last.minute), ev);
-      var prev = 0;
-      for (var m = 0; m <= ev.last.minute; m += 5) {
-        final n = eventsUpTo(ev, m).length;
-        expect(n, greaterThanOrEqualTo(prev));
-        prev = n;
-      }
-    });
-
-    test('score at the end equals the match result', () {
-      final r = played().userMatch!.result;
-      final pb = MatchPlayback(r.events)..skipToEnd();
-      expect(pb.score, (r.homeGoals, r.awayGoals));
-      expect(pb.finished, isTrue);
-      pb.dispose();
-    });
-
+  group('event text', () {
     test('every event type and an unknown key describe without throwing', () {
       final c = played();
       final names = {for (final p in c.playersById.values) p.id: p.name};
@@ -57,7 +35,7 @@ void main() {
     });
   });
 
-  testWidgets('match feed grows over time, skip finishes, See result opens the result', (t) async {
+  testWidgets('the match plays live, See result opens the result', (t) async {
     final c = GameController(data, seed: 3);
     t.view.physicalSize = const Size(844, 390);
     t.view.devicePixelRatio = 1;
@@ -69,14 +47,15 @@ void main() {
     expect(ft('See result'), findsNothing);
     await t.pump(const Duration(seconds: 5));
     expect(ft('See result'), findsNothing);
-    await t.tap(ft('Skip to end'));
+    c.live!.playOut();
     await t.pump();
-    final r = c.userMatch!.result;
     expect(ft('Full time'), findsOneWidget);
-    expect(find.bySemanticsLabel('${r.homeGoals} – ${r.awayGoals}'), findsOneWidget);
-    expect(t.takeException(), isNull);
+    expect(ft('See result'), findsOneWidget);
     await t.tap(ft('See result'));
     await t.pumpAndSettle();
+    final r = c.userMatch!.result;
+    expect(find.bySemanticsLabel('${r.homeGoals} – ${r.awayGoals}'), findsOneWidget);
+    expect(t.takeException(), isNull);
     final m = c.userMatch!;
     final home = c.clubById(m.fixture.homeId).name, away = c.clubById(m.fixture.awayId).name;
     expect(find.bySemanticsLabel('${r.homeGoals} – ${r.awayGoals}'), findsOneWidget);

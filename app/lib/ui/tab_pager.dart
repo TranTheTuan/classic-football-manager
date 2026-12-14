@@ -10,16 +10,25 @@ class TabPager extends StatefulWidget {
   final List<Widget> pages;
   final EdgeInsets pagePadding;
   final ValueChanged<int>? onChanged;
+  final int initialPage;
+  /// Pages whose dot carries a gold ring (something on that page needs attention).
+  final Set<int> marked;
   const TabPager(
-      {super.key, required this.labels, required this.pages, this.pagePadding = const EdgeInsets.fromLTRB(12, 8, 12, 8), this.onChanged});
+      {super.key,
+      required this.labels,
+      required this.pages,
+      this.pagePadding = const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      this.onChanged,
+      this.initialPage = 0,
+      this.marked = const {}});
 
   @override
   State<TabPager> createState() => _TabPagerState();
 }
 
 class _TabPagerState extends State<TabPager> {
-  final controller = PageController();
-  int index = 0;
+  late final controller = PageController(initialPage: widget.initialPage);
+  late int index = widget.initialPage;
 
   @override
   void dispose() {
@@ -52,7 +61,11 @@ class _TabPagerState extends State<TabPager> {
                       child: Container(
                         width: 12,
                         height: 12,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: i == index ? T.accentNeon : T.inkOnDarkMuted.withValues(alpha: 0.4)),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == index ? T.accentNeon : T.inkOnDarkMuted.withValues(alpha: 0.4),
+                          border: widget.marked.contains(i) ? Border.all(color: T.accentGold, width: 3) : null,
+                        ),
                       ),
                     ),
                   ),

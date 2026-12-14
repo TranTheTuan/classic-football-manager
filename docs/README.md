@@ -11,7 +11,8 @@ This folder is the project's living truth. When something here stops being true,
 
 - [requirements/](requirements/): `prd.md`, `srs.md`, `roadmap.md`, `usecases/`
 - [architecture/](architecture/): `system-architecture.md`, `codebase-summary.md`
-- [conventions/](conventions/): `code-standards.md`, `stack-notes.md`, `agent-rules.md`, `git-workflow.md`
+- [conventions/](conventions/): `code-standards.md`, `stack-notes.md`, `agent-rules.md`, `git-workflow.md`, `deployment.md`, `deployment/`
+- [design/](design/): `design-system/` (tokens, catalog, principles), `mockups/` (core-loop, auction, training, club-manager, friends, match reference images)
 
 ## Folders
 
