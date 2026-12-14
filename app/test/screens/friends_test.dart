@@ -230,13 +230,12 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('a friend can be invited (not yet) or removed after a confirm', (t) async {
+    testWidgets('a friend can be removed after a confirm', (t) async {
       final r = Rig();
       r.api.add('AAAAAAAAAA', 'u1', snapshotOf(11, 'Ana'), relation: Relation.friend);
       await openFriends(t, r);
       await t.tap(ft('Ana'));
       await t.pumpAndSettle();
-      expect(ft('Invite to friendly'), findsOneWidget);
       await t.tap(ft('Remove friend'));
       await t.pumpAndSettle();
       expect(ft('Remove Ana from your friends?'), findsOneWidget);
@@ -251,6 +250,42 @@ void main() {
       expect(r.api.relationOf('u1'), Relation.none);
       expect(ft('Invite to friendly'), findsNothing, reason: 'the popup closed');
       expect(ft('No friends yet. Share your code, or add a friend with theirs.'), findsOneWidget);
+    });
+
+    testWidgets('a friendly against a friend plays the match screen and leaves the career alone', (t) async {
+      final r = Rig();
+      r.api.add('AAAAAAAAAA', 'u1', snapshotOf(11, 'Ana'), relation: Relation.friend);
+      await openFriends(t, r);
+      await t.tap(ft('Ana'));
+      await t.pumpAndSettle();
+      final before = jsonEncode(r.game.toSave());
+      await t.tap(ft('Invite to friendly'));
+      await t.pump();
+      await t.pump();
+      final c = r.game.live!;
+      expect(c.friendly, isTrue);
+      expect(ft('Live'), findsWidgets);
+      c.playOut();
+      await t.pump();
+      expect(ft('Back to friends'), findsOneWidget);
+      await t.tap(ft('Back to friends'));
+      await t.pumpAndSettle();
+      expect(r.game.live, isNull);
+      expect(jsonEncode(r.game.toSave()), before);
+      expect(ft('Friends'), findsWidgets);
+    });
+
+    testWidgets('a friend without a playable squad cannot be invited, and the reason is shown', (t) async {
+      final r = Rig();
+      final old = snapshotOf(11, 'Ana')..remove('match');
+      r.api.add('AAAAAAAAAA', 'u1', old, relation: Relation.friend);
+      await openFriends(t, r);
+      await t.tap(ft('Ana'));
+      await t.pumpAndSettle();
+      expect(ft('This friend has not published a squad you can play yet.'), findsOneWidget);
+      await t.tap(ft('Invite to friendly'));
+      await t.pump();
+      expect(r.game.live, isNull);
     });
 
     testWidgets('a player who has not published shows their name and dashes; an old snapshot says how old', (t) async {

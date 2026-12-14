@@ -10,9 +10,13 @@ import '../../ui/app_card.dart';
 import '../../ui/tag_chip.dart';
 import '../../ui/segmented_choice.dart';
 
-/// Attack (mentality, tempo, width) and Defense (pressing, line); changes apply immediately.
+/// Attack (mentality, tempo, width) and Defense (pressing, line). Without arguments it edits the
+/// squad's tactics and every change applies at once; with [value] and [onChanged] it edits that value
+/// (the live match uses it for its unconfirmed draft).
 class TacticsTab extends StatefulWidget {
-  const TacticsTab({super.key});
+  final Tactics? value;
+  final ValueChanged<Tactics>? onChanged;
+  const TacticsTab({super.key, this.value, this.onChanged});
 
   @override
   State<TacticsTab> createState() => _TacticsTabState();
@@ -40,7 +44,8 @@ class _TacticsTabState extends State<TacticsTab> {
   @override
   Widget build(BuildContext context) {
     final g = GameScope.of(context);
-    final t = g.tactics;
+    final t = widget.value ?? g.tactics;
+    void set(Tactics n) => widget.onChanged != null ? widget.onChanged!(n) : g.setTactics(n);
     Tactics with_({Mentality? m, Level? pr, Level? ln, Level? tp, Level? w}) => Tactics(
         mentality: m ?? t.mentality, pressing: pr ?? t.pressing, line: ln ?? t.line, tempo: tp ?? t.tempo, width: w ?? t.width);
 
@@ -54,7 +59,7 @@ class _TacticsTabState extends State<TacticsTab> {
             Expanded(child: SegmentedChoice(options: opts, selected: sel, onChanged: (i) => _change(() => on(i)), fontSize: font)),
           ]),
         );
-    final savedTag = saved
+    final savedTag = saved && widget.onChanged == null
         ? Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.check_rounded, size: 18, color: T.inkOnDark),
             Text('SAVED', style: barlow(T.fontLabel, 800, color: T.inkOnDark)),
@@ -68,9 +73,9 @@ class _TacticsTabState extends State<TacticsTab> {
           trailing: savedTag,
           child: Column(children: [
             row('Mentality', const ['Ultra def', 'Defensive', 'Balanced', 'Attacking', 'Ultra att'], t.mentality.index,
-                (i) => g.setTactics(with_(m: Mentality.values[i])), font: 12),
-            row('Tempo', const ['Low', 'Medium', 'High'], t.tempo.index, (i) => g.setTactics(with_(tp: Level.values[i]))),
-            row('Width', const ['Narrow', 'Normal', 'Wide'], t.width.index, (i) => g.setTactics(with_(w: Level.values[i]))),
+                (i) => set(with_(m: Mentality.values[i])), font: 12),
+            row('Tempo', const ['Low', 'Medium', 'High'], t.tempo.index, (i) => set(with_(tp: Level.values[i]))),
+            row('Width', const ['Narrow', 'Normal', 'Wide'], t.width.index, (i) => set(with_(w: Level.values[i]))),
           ]),
         ),
       ),
@@ -79,8 +84,8 @@ class _TacticsTabState extends State<TacticsTab> {
         child: Panel(
           title: 'Defence',
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            row('Pressing', const ['Low', 'Medium', 'High'], t.pressing.index, (i) => g.setTactics(with_(pr: Level.values[i]))),
-            row('Defensive line', const ['Deep', 'Normal', 'High'], t.line.index, (i) => g.setTactics(with_(ln: Level.values[i]))),
+            row('Pressing', const ['Low', 'Medium', 'High'], t.pressing.index, (i) => set(with_(pr: Level.values[i]))),
+            row('Defensive line', const ['Deep', 'Normal', 'High'], t.line.index, (i) => set(with_(ln: Level.values[i]))),
             Container(
               margin: const EdgeInsets.only(top: 3),
               padding: const EdgeInsets.all(10),

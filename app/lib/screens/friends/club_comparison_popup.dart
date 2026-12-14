@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../game/game_scope.dart';
 import '../../online/club_view.dart';
+import '../../game/live_match_controller.dart';
 import '../../online/friends_api.dart';
+import '../../online/match_snapshot.dart';
+import '../../ui/kit_store_catalog.dart';
 import '../../online/online_scope.dart';
 import '../../online/profile_snapshot.dart';
 import '../../theme/app_theme.dart';
@@ -97,11 +100,33 @@ class _ComparisonState extends State<_Comparison> {
         Relation.sent => [AppButton.secondary('Request sent', expand: false, compact: true, onPressed: busy ? null : _cancel)],
         Relation.received => [AppButton.primary('Accept', expand: false, compact: true, onPressed: busy ? null : _accept)],
         Relation.friend => [
-            const AppButton.primary('Invite to friendly', expand: false, compact: true), // friendlies come in a later plan
+            AppButton.primary('Invite to friendly', expand: false, compact: true, onPressed: busy || _friendlyBlock != null ? null : _friendly),
             const SizedBox(width: T.spaceSm),
             AppButton.secondary('Remove friend', expand: false, compact: true, onPressed: busy ? null : _remove),
           ],
       };
+
+  late final friendSheet = parseMatchSnapshot(widget.player.snapshot);
+
+  /// Why a friendly cannot start now, or null.
+  String? get _friendlyBlock {
+    final g = GameScope.of(context);
+    if (friendSheet == null) return 'This friend has not published a squad you can play yet.';
+    if (!g.canPlay) return 'Fix your lineup first.';
+    return null;
+  }
+
+  void _friendly() {
+    final g = GameScope.of(context);
+    var awayKit = theirs.homeKit();
+    final homeKit = g.kitFor(g.userClubId);
+    // Kit clash: the friend wears the colors reversed.
+    if (awayKit.body == homeKit.body) awayKit = Kit(awayKit.trim, awayKit.body, awayKit.pattern);
+    g.startFriendly(friendSheet!, SideInfo(theirs.clubId, theirs.clubName, awayKit));
+    final nav = Navigator.of(context);
+    nav.pop();
+    nav.pushNamed('/match');
+  }
 
   String? get _stale {
     final at = widget.player.updatedAt;
@@ -137,6 +162,11 @@ class _ComparisonState extends State<_Comparison> {
               ),
             ]),
           ),
+          if (rel == Relation.friend && _friendlyBlock != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(T.spaceMd, 0, T.spaceMd, T.spaceXs),
+              child: Align(alignment: Alignment.centerRight, child: Text(_friendlyBlock!, style: AppText.onDarkMuted)),
+            ),
           Align(alignment: Alignment.centerLeft, child: Padding(
             padding: const EdgeInsets.only(left: T.spaceMd),
             child: DarkTabs(labels: const ['Overview', 'Squad'], selected: tab, onSelect: (i) => setState(() => tab = i), width: 120),
@@ -156,7 +186,7 @@ class _ComparisonState extends State<_Comparison> {
                   const SizedBox(height: T.spaceSm),
                   OverviewRows(mine, theirs),
                 ] else
-                  SquadComparison(theirs),
+                  SquadComparison.club(theirs),
               ]),
             ),
           ),

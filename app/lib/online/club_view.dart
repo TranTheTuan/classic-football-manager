@@ -10,6 +10,10 @@ class XiPlayer {
   const XiPlayer(this.name, this.pos, this.pos2, this.age, this.quality, this.x, this.y);
 
   Position get position => Position.values.asNameMap()[pos] ?? Position.mid;
+
+  /// A player from a live match, in a slot of the formation (bench players use x = y = 0).
+  factory XiPlayer.live(Player p, Position slotPos, Balance b, {int x = 0, int y = 0}) =>
+      XiPlayer(p.name, slotPos.name, p.secondary?.name, p.age, p.attributes.overall(p.primary, b), x, y);
 }
 
 /// A published snapshot (`buildProfileSnapshot`) read safely: a field this app version does not know

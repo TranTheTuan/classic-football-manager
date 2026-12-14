@@ -3,7 +3,7 @@
 **Project**: Classic Football Manager
 **Type**: mobile (offline-first; only the headless core exists today)
 **Version**: 1.0
-**Last Updated**: 2026-12-08
+**Last Updated**: 2026-12-14
 **Sources**: `plans/261202-2342-core-engine-headless/reports/brainstorm-spec.md` (no PRD yet), `core/` code. Status: Done = in `core/`, Planned = later plans.
 
 Screen descriptions and flows are intentionally omitted: UI is design-led and specified after the design system is approved.
@@ -49,6 +49,11 @@ Use cases: [squad](usecases/squad/)
 | FR-MATCH-004 | Half-time tactic change and substitutions (max 5 per side, including automatic ones) | High | Done |
 | FR-MATCH-005 | Stats: possession, shots, shots on target, xG, per-player rating | High | Done |
 | FR-MATCH-006 | Same input and seed give identical result on every platform | Critical | Done |
+| FR-MATCH-007 | A match can be run as a session: advance minute by minute, change tactics, substitute and swap positions between minutes (all-or-nothing, same slot for a substitute); result equals `simulate` when nothing is changed and does not depend on how the minutes are chunked | High | Done |
+| FR-MATCH-008 | The AI side reacts at minutes 60 and 75: one mentality step toward attack when trailing, toward defence when leading | Medium | Done |
+| FR-MATCH-009 | Live match screen with Opponent, Live, Lineup and Tactics pages; one continuous clock of 2.5 s per minute with no pause, speed change, skip or auto-pause | High | Done |
+| FR-MATCH-010 | Lineup and tactics changes in a live match are a draft applied only on Confirm (Cancel drops it; a stale draft applies nothing); a draft substitution shows a red down arrow on the player going off and a green up arrow on the one coming on, both glowing; after Confirm the arrows stay and players taken off are dimmed on the bench and cannot be dragged | High | Done |
+| FR-MATCH-011 | Friendly against a friend's published squad (AI-controlled); no effect on season, cash, condition, injuries or table | High | Done |
 
 Use cases: [match](usecases/match/)
 
@@ -108,6 +113,7 @@ Use cases: [UC-TRANSFER-001](usecases/transfer/uc-transfer-001-bid-in-auction.md
 | FR-CLUB-004 | Every match records each player's appearances, goals and best goals in one match; at season end the user club's summary and its players' career totals are kept | High | Done |
 | FR-COACH-001 | Coach screen: name and nationality (editable; name 2-24 characters), coach level `-`, career start, team strength, style (mentality), form (last 5), fan club, stadium, favourite formation, association `-` | Medium | Done |
 | FR-UI-003 | The header logo opens a menu with Home, Squad, Training, Transfers, Table, Club and Coach | High | Done |
+| FR-UI-004 | Home: a full-screen Next match hero with the Play round button; scrolling down shows the Last result card (two thirds; opens the full-time summary while its detail is in memory) and Form and Squad status (one third) | Medium | Done |
 
 Use cases: [UC-CLUB-001](usecases/club/uc-club-001-edit-club-and-kits.md), [UC-CLUB-002](usecases/club/uc-club-002-view-club-statistics.md)
 

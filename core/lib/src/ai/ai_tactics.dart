@@ -23,3 +23,12 @@ Tactics aiTactics(int ownStrength, int oppStrength, Balance b) {
 }
 
 const aiFormation = Formation.f442;
+
+/// Mid-match reaction: a side that trails pushes forward one mentality step, one that leads sits back one.
+Tactics aiReact(Tactics current, int ownGoals, int oppGoals) {
+  if (ownGoals == oppGoals) return current;
+  final step = ownGoals < oppGoals ? 1 : -1;
+  final i = (current.mentality.index + step).clamp(0, Mentality.values.length - 1);
+  return Tactics(
+      mentality: Mentality.values[i], pressing: current.pressing, line: current.line, tempo: current.tempo, width: current.width);
+}
